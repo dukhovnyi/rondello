@@ -9,12 +9,15 @@ struct MigrationTests {
     let (migrated, tables) = try writer.read { db in
       (
         try AppDatabase.migrator.hasCompletedMigrations(db),
-        try [AppDatabase.Table.userProfile, AppDatabase.Table.onboardingProgress, AppDatabase.Table.appUsage]
+        try [
+          AppDatabase.Table.userProfile, AppDatabase.Table.onboardingProgress, AppDatabase.Table.appUsage,
+          AppDatabase.Table.trainingProfile, AppDatabase.Table.gym, AppDatabase.Table.gymEquipment,
+        ]
           .map { try db.tableExists($0) }
       )
     }
     #expect(migrated)
-    #expect(tables == [true, true, true])
+    #expect(tables == [true, true, true, true, true, true])
   }
 
   @Test func syncedTablesCarrySyncColumns() throws {
@@ -25,6 +28,43 @@ struct MigrationTests {
     for required in ["id", "updatedAt", "deletedAt", "syncState"] {
       #expect(columns.contains(required), "missing \(required)")
     }
+  }
+
+  @Test func v2KeepsEveryV1Row() throws {
+    let writer = try DatabaseQueue()
+    try AppDatabase.migrator.migrate(writer, upTo: AppDatabase.Migration.v1_user)
+    try writer.write { db in
+      try db.execute(sql: """
+        INSERT INTO userProfile (id, displayName, unitSystem, createdAt, updatedAt) VALUES ('u1', 'Alex', 'metric', 0, 0);
+        INSERT INTO onboardingProgress (userID, completedSteps, updatedAt) VALUES ('u1', '["goal"]', 0);
+        INSERT INTO appUsage (id, firstLaunchAt, lastLaunchAt, lastActiveAt, launchCount, appVersion)
+          VALUES (1, 0, 0, 0, 3, '1.0');
+        """)
+    }
+
+    try AppDatabase.migrator.migrate(writer)
+
+    let rows = try writer.read { db in
+      try [
+        String.fetchOne(db, sql: "SELECT displayName FROM userProfile WHERE id = 'u1'"),
+        String.fetchOne(db, sql: "SELECT completedSteps FROM onboardingProgress WHERE userID = 'u1'"),
+        String.fetchOne(db, sql: "SELECT launchCount FROM appUsage"),
+      ]
+    }
+    #expect(rows == ["Alex", #"["goal"]"#, "3"])
+  }
+
+  @Test func deletingGymDeletesItsEquipment() throws {
+    let writer = try AppDatabase.inMemory().writer()
+    let remaining = try writer.write { db in
+      try db.execute(sql: """
+        INSERT INTO gym (id, name, template, createdAt, updatedAt) VALUES ('g1', 'Box', 'empty', 0, 0);
+        INSERT INTO gymEquipment (gymID, equipment) VALUES ('g1', 'rower');
+        DELETE FROM gym WHERE id = 'g1';
+        """)
+      return try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM gymEquipment")
+    }
+    #expect(remaining == 0)
   }
 
   @Test func onboardingRowRequiresExistingUser() throws {

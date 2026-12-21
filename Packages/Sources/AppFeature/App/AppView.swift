@@ -1,6 +1,5 @@
 import DesignSystem
 import SwiftUI
-import SwiftUINavigation
 
 public struct AppView: View {
   @Bindable private var coordinator: AppCoordinator
@@ -14,9 +13,6 @@ public struct AppView: View {
     content
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .background(Color.ds.bg.canvas)
-      .alert($coordinator.destination.alert) { action in
-        await coordinator.alertButtonTapped(action)
-      }
       .task { await coordinator.task() }
       .task(id: scenePhase) { await coordinator.scenePhaseChanged(to: scenePhase) }
   }
@@ -25,10 +21,8 @@ public struct AppView: View {
     switch coordinator.flow {
     case .launching:
       LaunchView()
-    case let .onboarding(progress):
-      OnboardingPlaceholderView(progress: progress) {
-        Task { await coordinator.getStartedButtonTapped() }
-      }
+    case let .onboarding(onboarding):
+      OnboardingCoordinatorView(coordinator: onboarding)
     case .main:
       HomePlaceholderView(displayName: coordinator.user?.displayName)
     case .launchFailed:

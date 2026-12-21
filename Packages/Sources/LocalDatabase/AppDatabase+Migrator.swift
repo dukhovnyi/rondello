@@ -40,16 +40,59 @@ extension AppDatabase {
         t.column("previousAppVersion", .text)
       }
     }
+
+    migrator.registerMigration(Migration.v2_trainingProfileAndGyms) { db in
+      // One row per user, written step by step during onboarding.
+      try db.create(table: Table.trainingProfile) { t in
+        t.primaryKey("userID", .text)
+          .references(Table.userProfile, onDelete: .cascade)
+        t.column("goal", .text)
+        t.column("experience", .text)
+        t.column("breakLength", .text)
+        t.column("daysPerWeek", .integer).notNull()
+        t.column("sessionMinutes", .integer).notNull()
+        t.column("preferredDays", .jsonText).notNull().defaults(to: "[]")
+        t.column("limitationAreas", .jsonText).notNull().defaults(to: "[]")
+        t.column("limitationNotes", .text).notNull().defaults(to: "")
+        t.column("gobletSquatKg", .double)
+        t.column("row500mSeconds", .integer)
+        t.column("pushUps", .integer)
+        t.column("updatedAt", .datetime).notNull()
+        t.column("syncState", .text).notNull().defaults(to: SyncState.pending.rawValue)
+      }
+
+      try db.create(table: Table.gym) { t in
+        t.primaryKey("id", .text)
+        t.column("name", .text).notNull()
+        t.column("template", .text).notNull()
+        t.column("createdAt", .datetime).notNull()
+        t.column("updatedAt", .datetime).notNull()
+        t.column("deletedAt", .datetime)
+        t.column("syncState", .text).notNull().defaults(to: SyncState.pending.rawValue)
+      }
+
+      // One row per item the gym has. Quantity and load ranges become columns here later.
+      try db.create(table: Table.gymEquipment) { t in
+        t.column("gymID", .text).notNull()
+          .references(Table.gym, onDelete: .cascade)
+        t.column("equipment", .text).notNull()
+        t.primaryKey(["gymID", "equipment"])
+      }
+    }
     return migrator
   }
 
   public enum Migration {
     public static let v1_user = "v1_user"
+    public static let v2_trainingProfileAndGyms = "v2_trainingProfileAndGyms"
   }
 
   public enum Table {
     public static let userProfile = "userProfile"
     public static let onboardingProgress = "onboardingProgress"
     public static let appUsage = "appUsage"
+    public static let trainingProfile = "trainingProfile"
+    public static let gym = "gym"
+    public static let gymEquipment = "gymEquipment"
   }
 }

@@ -1,6 +1,7 @@
 import AppUsageClient
 import CasePaths
 import Dependencies
+import GymClient
 import LoggerClient
 import Models
 import Observation
@@ -11,33 +12,24 @@ import UserClient
 /// Root of the app: bootstraps the local user and decides which flow is on screen.
 ///
 /// Launch sequence: record the launch → ensure the local user exists → read onboarding progress →
-/// show onboarding or the main flow. Everything is local, so this works with no network.
+/// show onboarding (resumed where it stopped) or the main flow. Everything is local, so this works
+/// with no network.
 @Observable
 public final class AppCoordinator {
   @CasePathable @dynamicMemberLookup
   public enum Flow: Equatable {
     case launching
-    /// Placeholder until `OnboardingFeature`: will carry an `OnboardingCoordinator`.
-    case onboarding(OnboardingProgress)
+    case onboarding(OnboardingCoordinator)
     /// Placeholder until the main tab shell: will carry a `MainTabCoordinator`.
     case main
     case launchFailed
   }
 
-  @CasePathable @dynamicMemberLookup
-  public enum Destination: Equatable {
-    case alert(AlertState<AlertAction>)
-  }
-
-  public enum AlertAction: Equatable, Sendable {
-    case retryGetStarted
-  }
-
   public private(set) var flow: Flow = .launching
   public private(set) var user: UserProfile?
-  public var destination: Destination?
 
   @ObservationIgnored @Dependency(\.userClient) private var userClient
+  @ObservationIgnored @Dependency(\.gymClient) private var gymClient
   @ObservationIgnored @Dependency(\.appUsageClient) private var appUsageClient
   @ObservationIgnored @Dependency(\.logger) private var logger
 
@@ -66,27 +58,6 @@ public final class AppCoordinator {
     await loadUser()
   }
 
-  /// Temporary action of the onboarding placeholder.
-  public func getStartedButtonTapped() async {
-    do {
-      _ = try await userClient.completeOnboarding()
-      flow = .main
-    } catch {
-      logger.error("Completing onboarding failed: \(error)", category: .onboarding)
-      destination = .alert(.completeOnboardingFailed)
-    }
-  }
-
-  public func alertButtonTapped(_ action: AlertAction?) async {
-    destination = nil
-    switch action {
-    case .retryGetStarted:
-      await getStartedButtonTapped()
-    case nil:
-      break
-    }
-  }
-
   public func scenePhaseChanged(to phase: ScenePhase) async {
     guard phase == .active || phase == .background else { return }
     do {
@@ -101,27 +72,34 @@ public final class AppCoordinator {
       let user = try await userClient.ensureUser()
       let progress = try await userClient.onboardingProgress()
       self.user = user
-      flow = progress.isCompleted ? .main : .onboarding(progress)
+      if progress.isCompleted {
+        flow = .main
+      } else {
+        let profile = try await userClient.fetchTrainingProfile()
+        var gym: Gym?
+        if let homeGymID = user.homeGymID {
+          gym = try await gymClient.fetchGym(homeGymID)
+        }
+        flow = .onboarding(makeOnboarding(user: user, progress: progress, profile: profile, gym: gym))
+      }
     } catch {
       logger.error("Loading the local user failed: \(error)", category: .appLaunch)
       flow = .launchFailed
     }
   }
-}
 
-extension AlertState where Action == AppCoordinator.AlertAction {
-  public static var completeOnboardingFailed: Self {
-    AlertState {
-      TextState("Couldn't save your progress")
-    } actions: {
-      ButtonState(action: .retryGetStarted) {
-        TextState("Try again")
-      }
-      ButtonState(role: .cancel) {
-        TextState("Cancel")
-      }
-    } message: {
-      TextState("Nothing you entered was lost. Please try again.")
+  private func makeOnboarding(
+    user: UserProfile,
+    progress: OnboardingProgress,
+    profile: TrainingProfile,
+    gym: Gym?
+  ) -> OnboardingCoordinator {
+    let coordinator = withDependencies(from: self) {
+      OnboardingCoordinator(user: user, progress: progress, profile: profile, gym: gym)
     }
+    coordinator.onFinished = { [weak self] in
+      self?.flow = .main
+    }
+    return coordinator
   }
 }

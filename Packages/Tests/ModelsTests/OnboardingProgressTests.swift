@@ -12,6 +12,8 @@ struct OnboardingProgressTests {
   @Test func nextStepSkipsCompletedStepsInOrder() {
     let progress = OnboardingProgress(completedSteps: [.goal, .schedule])
     #expect(progress.nextStep == .startingPoint)
+    let throughGym = OnboardingProgress(completedSteps: [.goal, .startingPoint, .schedule, .limitations, .gym])
+    #expect(throughGym.nextStep == .equipment)
   }
 
   @Test func allStepsDoneButNotFinishedHasNoNextStepYetIsNotCompleted() {

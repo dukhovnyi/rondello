@@ -1,0 +1,55 @@
+import Foundation
+import Models
+import TestSupport
+import Testing
+
+struct GymTests {
+  @Test func everyGroupHasEquipmentAndEveryItemOneGroup() {
+    let grouped = EquipmentGroup.allCases.flatMap(Equipment.inGroup)
+    #expect(grouped.count == Equipment.allCases.count)
+    #expect(Set(grouped) == Set(Equipment.allCases))
+    for group in EquipmentGroup.allCases {
+      #expect(!Equipment.inGroup(group).isEmpty, "\(group) is empty")
+    }
+  }
+
+  @Test func raceReadyTemplateHasRaceStations() {
+    let equipment = GymTemplate.raceReady.equipment
+    #expect(equipment.isSuperset(of: [.sledPush, .sledPull, .skiErg, .wallBall, .rower]))
+  }
+
+  @Test func emptyTemplateHasNothing() {
+    #expect(GymTemplate.empty.equipment.isEmpty)
+  }
+
+  @Test func newGymStartsWithTemplateEquipment() {
+    #expect(Gym.mock(template: .hotelOrHome).equipment == GymTemplate.hotelOrHome.equipment)
+  }
+
+  @Test func reapplyingSameTemplateKeepsManualTicks() {
+    var gym = Gym.mock(template: .raceReady)
+    gym.equipment.remove(.sandbag)
+    gym.apply(.raceReady)
+    #expect(!gym.equipment.contains(.sandbag))
+  }
+
+  @Test func switchingTemplateResetsEquipment() {
+    var gym = Gym.mock(template: .raceReady)
+    gym.equipment.remove(.sandbag)
+    gym.apply(.functionalBox)
+    #expect(gym.template == .functionalBox)
+    #expect(gym.equipment == GymTemplate.functionalBox.equipment)
+  }
+
+  @Test func equipmentRawValuesAreFigmaIDs() {
+    #expect(Equipment.airBike.rawValue == "air_bike")
+    #expect(Equipment.squatRack.rawValue == "rack")
+    #expect(Equipment.freeWall.rawValue == "wall_space")
+  }
+
+  @Test func stepsAreNumberedOneToSeven() {
+    #expect(OnboardingStep.allCases.map(\.number) == Array(1...7))
+    #expect(OnboardingStep.goal.number == 1)
+    #expect(OnboardingStep.baselineTests.number == 7)
+  }
+}

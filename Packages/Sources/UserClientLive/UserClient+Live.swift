@@ -53,6 +53,19 @@ extension UserClient: DependencyKey {
           try UserProfileRecord.current(db).map(UserProfile.init)
         }
       },
+      fetchTrainingProfile: {
+        try await database.read { db in
+          guard let user = try UserProfileRecord.current(db) else { return .empty }
+          return try TrainingProfileRecord.fetchOne(db, key: user.id).map(TrainingProfile.init) ?? .empty
+        }
+      },
+      saveTrainingProfile: { profile in
+        @Dependency(\.date.now) var now
+        try await database.write { db in
+          guard let user = try UserProfileRecord.current(db) else { throw UserClientError.userNotFound }
+          try TrainingProfileRecord(userID: user.id, profile: profile, updatedAt: now).upsert(db)
+        }
+      },
       onboardingProgress: {
         try await database.read { db in
           try OnboardingProgress(currentProgressRecord(db))

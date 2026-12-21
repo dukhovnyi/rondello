@@ -18,6 +18,11 @@ public struct UserClient: Sendable {
   /// Emits the current user now and after every change.
   public var observeUser: @Sendable () -> AsyncThrowingStream<UserProfile?, any Error> = { .finished() }
 
+  /// The local user's training profile; `.empty` until onboarding saves the first answer.
+  public var fetchTrainingProfile: @Sendable () async throws -> TrainingProfile
+  /// Saves the whole profile. Throws `UserClientError.userNotFound` before `ensureUser()`.
+  public var saveTrainingProfile: @Sendable (_ profile: TrainingProfile) async throws -> Void
+
   public var onboardingProgress: @Sendable () async throws -> OnboardingProgress
   public var completeOnboardingStep: @Sendable (_ step: OnboardingStep) async throws -> OnboardingProgress
   public var completeOnboarding: @Sendable () async throws -> OnboardingProgress
@@ -30,6 +35,7 @@ extension UserClient: TestDependencyKey {
   public static var previewValue: UserClient {
     let user = LockIsolated(UserProfile.preview)
     let progress = LockIsolated(OnboardingProgress.notStarted)
+    let trainingProfile = LockIsolated(TrainingProfile.empty)
     return UserClient(
       ensureUser: { user.value },
       fetchUser: { user.value },
@@ -38,6 +44,8 @@ extension UserClient: TestDependencyKey {
         return profile
       },
       observeUser: { AsyncThrowingStream { $0.yield(user.value) } },
+      fetchTrainingProfile: { trainingProfile.value },
+      saveTrainingProfile: { trainingProfile.setValue($0) },
       onboardingProgress: { progress.value },
       completeOnboardingStep: { step in
         progress.withValue { $0.completedSteps.insert(step) }

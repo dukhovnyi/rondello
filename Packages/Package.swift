@@ -64,6 +64,14 @@ let package = Package(
     ),
 
     .target(
+      name: "GymClient",
+      dependencies: [
+        "Models",
+        .product(name: "Dependencies", package: "swift-dependencies"),
+        .product(name: "DependenciesMacros", package: "swift-dependencies"),
+      ]
+    ),
+    .target(
       name: "LoggerClient",
       dependencies: [
         .product(name: "Dependencies", package: "swift-dependencies"),
@@ -128,6 +136,25 @@ let package = Package(
       ]
     ),
     .target(
+      name: "GymClientLive",
+      dependencies: [
+        "GymClient",
+        "LocalDatabase",
+        "Models",
+        .product(name: "GRDB", package: "GRDB.swift"),
+        .product(name: "Dependencies", package: "swift-dependencies"),
+      ]
+    ),
+    .testTarget(
+      name: "GymClientLiveTests",
+      dependencies: [
+        "GymClientLive",
+        "TestSupport",
+        .product(name: "DependenciesTestSupport", package: "swift-dependencies"),
+        .product(name: "CustomDump", package: "swift-custom-dump"),
+      ]
+    ),
+    .target(
       name: "LoggerClientLive",
       dependencies: [
         "LoggerClient",
@@ -141,6 +168,7 @@ let package = Package(
         "LocalDatabase",
         "UserClientLive",
         "AppUsageClientLive",
+        "GymClientLive",
         "LoggerClientLive",
       ]
     ),
@@ -148,12 +176,58 @@ let package = Package(
     // MARK: Features
 
     .target(
+      name: "OnboardingFeature",
+      dependencies: [
+        "Models",
+        "UserClient",
+        "LoggerClient",
+        "DesignSystem",
+        .product(name: "SwiftUINavigation", package: "swift-navigation"),
+        .product(name: "IssueReporting", package: "swift-issue-reporting"),
+      ],
+      resources: [.process("Resources")],
+      swiftSettings: [.defaultIsolation(MainActor.self)]
+    ),
+    .testTarget(
+      name: "OnboardingFeatureTests",
+      dependencies: [
+        "OnboardingFeature",
+        "TestSupport",
+        .product(name: "DependenciesTestSupport", package: "swift-dependencies"),
+        .product(name: "CustomDump", package: "swift-custom-dump"),
+      ]
+    ),
+    .target(
+      name: "GymsFeature",
+      dependencies: [
+        "Models",
+        "GymClient",
+        "LoggerClient",
+        "DesignSystem",
+        .product(name: "SwiftUINavigation", package: "swift-navigation"),
+        .product(name: "IssueReporting", package: "swift-issue-reporting"),
+      ],
+      swiftSettings: [.defaultIsolation(MainActor.self)]
+    ),
+    .testTarget(
+      name: "GymsFeatureTests",
+      dependencies: [
+        "GymsFeature",
+        "TestSupport",
+        .product(name: "DependenciesTestSupport", package: "swift-dependencies"),
+        .product(name: "CustomDump", package: "swift-custom-dump"),
+      ]
+    ),
+    .target(
       name: "AppFeature",
       dependencies: [
         "Models",
         "UserClient",
+        "GymClient",
         "AppUsageClient",
         "LoggerClient",
+        "OnboardingFeature",
+        "GymsFeature",
         "DesignSystem",
         .product(name: "SwiftUINavigation", package: "swift-navigation"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),

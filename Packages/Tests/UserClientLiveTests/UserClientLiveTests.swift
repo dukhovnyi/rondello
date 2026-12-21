@@ -104,6 +104,31 @@ struct UserClientLiveTests {
     #expect(try await client.onboardingProgress().isCompleted)
   }
 
+  @Test func trainingProfileIsEmptyBeforeFirstSave() async throws {
+    _ = try await client.ensureUser()
+    #expect(try await client.fetchTrainingProfile() == .empty)
+  }
+
+  @Test func trainingProfileRoundTrips() async throws {
+    _ = try await client.ensureUser()
+    try await client.saveTrainingProfile(.mock)
+    let fetched = try await client.fetchTrainingProfile()
+    expectNoDifference(fetched, .mock)
+  }
+
+  @Test func savingTrainingProfileTwiceKeepsLatest() async throws {
+    _ = try await client.ensureUser()
+    try await client.saveTrainingProfile(TrainingProfile(goal: .fitnessRacing))
+    try await client.saveTrainingProfile(.mock)
+    #expect(try await client.fetchTrainingProfile() == .mock)
+  }
+
+  @Test func savingTrainingProfileWithoutUserThrows() async throws {
+    await #expect(throws: UserClientError.userNotFound) {
+      try await client.saveTrainingProfile(.mock)
+    }
+  }
+
   @Test func observeUserEmitsCurrentThenChanges() async throws {
     var iterator = client.observeUser().makeAsyncIterator()
     #expect(try await iterator.next() == .some(nil))

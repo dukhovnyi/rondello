@@ -1,5 +1,6 @@
 import AppFeature
 import AppUsageClient
+import GymClient
 import CustomDump
 import Dependencies
 import DependenciesTestSupport
@@ -7,7 +8,6 @@ import Foundation
 import LoggerClient
 import Models
 import SwiftUI
-import SwiftUINavigation
 import TestSupport
 import Testing
 import UserClient
@@ -34,20 +34,41 @@ struct AppCoordinatorTests {
     #expect(recordedVersion.value == "1.0 (1)")
   }
 
-  @Test func unfinishedOnboardingResumes() async {
-    let progress = OnboardingProgress(completedSteps: [.goal])
+  @Test func unfinishedOnboardingOpensOnboardingWithSavedAnswersAndHomeGym() async throws {
+    let progress = OnboardingProgress(completedSteps: [.goal, .startingPoint, .schedule, .limitations, .gym])
+    let gym = Gym.mock()
     let coordinator = withDependencies {
       $0.appUsageClient.recordLaunch = { .mock(appVersion: $0) }
-      $0.userClient.ensureUser = { .mock }
+      $0.userClient.ensureUser = { .mock(homeGymID: gym.id) }
       $0.userClient.onboardingProgress = { progress }
+      $0.userClient.fetchTrainingProfile = { .mock }
+      $0.gymClient.fetchGym = { $0 == gym.id ? gym : nil }
     } operation: {
       AppCoordinator(appVersion: "1.0 (1)")
     }
 
     await coordinator.task()
 
-    #expect(coordinator.flow == .onboarding(progress))
-    #expect(coordinator.flow.onboarding?.nextStep == .startingPoint)
+    let onboarding = try #require(coordinator.flow.onboarding)
+    #expect(onboarding.profile == .mock)
+    #expect(onboarding.gym == gym)
+    #expect(onboarding.path.last?.step == .equipment)
+  }
+
+  @Test func finishingOnboardingShowsMain() async throws {
+    let coordinator = withDependencies {
+      $0.appUsageClient.recordLaunch = { .mock(appVersion: $0) }
+      $0.userClient.ensureUser = { .mock }
+      $0.userClient.onboardingProgress = { .notStarted }
+      $0.userClient.fetchTrainingProfile = { .empty }
+    } operation: {
+      AppCoordinator(appVersion: "1.0 (1)")
+    }
+
+    await coordinator.task()
+    try #require(coordinator.flow.onboarding).onFinished()
+
+    #expect(coordinator.flow == .main)
   }
 
   @Test func storageFailureIsLoggedShowsLaunchFailedAndRetryRecovers() async {
@@ -60,6 +81,7 @@ struct AppCoordinatorTests {
         return .mock
       }
       $0.userClient.onboardingProgress = { .notStarted }
+      $0.userClient.fetchTrainingProfile = { .empty }
       $0.logger.log = { entry in logs.withValue { $0.append(entry) } }
     } operation: {
       AppCoordinator(appVersion: "1.0 (1)")
@@ -72,7 +94,7 @@ struct AppCoordinatorTests {
 
     shouldFail.setValue(false)
     await coordinator.retryButtonTapped()
-    #expect(coordinator.flow == .onboarding(.notStarted))
+    #expect(coordinator.flow.is(\.onboarding))
     #expect(logs.value.count == 1)
   }
 
@@ -82,13 +104,14 @@ struct AppCoordinatorTests {
       $0.appUsageClient.recordLaunch = { _ in throw DiskFull() }
       $0.userClient.ensureUser = { .mock }
       $0.userClient.onboardingProgress = { .notStarted }
+      $0.userClient.fetchTrainingProfile = { .empty }
       $0.logger.log = { entry in logs.withValue { $0.append(entry) } }
     } operation: {
       AppCoordinator(appVersion: "1.0 (1)")
     }
 
     await coordinator.task()
-    #expect(coordinator.flow == .onboarding(.notStarted))
+    #expect(coordinator.flow.is(\.onboarding))
     #expect(logs.value.map(\.category) == [.persistence])
   }
 
@@ -101,6 +124,7 @@ struct AppCoordinatorTests {
       }
       $0.userClient.ensureUser = { .mock }
       $0.userClient.onboardingProgress = { .notStarted }
+      $0.userClient.fetchTrainingProfile = { .empty }
     } operation: {
       AppCoordinator(appVersion: "1.0 (1)")
     }
@@ -108,81 +132,6 @@ struct AppCoordinatorTests {
     await coordinator.task()
     await coordinator.task()
     #expect(launches.value == 1)
-  }
-
-  @Test func getStartedCompletesOnboardingAndShowsMain() async {
-    let completed = LockIsolated(false)
-    let coordinator = withDependencies {
-      $0.appUsageClient.recordLaunch = { .mock(appVersion: $0) }
-      $0.userClient.ensureUser = { .mock }
-      $0.userClient.onboardingProgress = { .notStarted }
-      $0.userClient.completeOnboarding = {
-        completed.setValue(true)
-        return OnboardingProgress(completedAt: .mockNow)
-      }
-    } operation: {
-      AppCoordinator(appVersion: "1.0 (1)")
-    }
-
-    await coordinator.task()
-    await coordinator.getStartedButtonTapped()
-
-    #expect(completed.value)
-    #expect(coordinator.flow == .main)
-  }
-
-  @Test func failedGetStartedShowsAlertAndStaysInOnboarding() async {
-    let coordinator = withDependencies {
-      $0.userClient.completeOnboarding = { throw DiskFull() }
-      $0.logger.log = { _ in }
-    } operation: {
-      AppCoordinator(appVersion: "1.0 (1)")
-    }
-
-    await coordinator.getStartedButtonTapped()
-
-    #expect(coordinator.flow == .launching)
-    expectNoDifference(coordinator.destination?.alert, .completeOnboardingFailed)
-  }
-
-  @Test func alertRetryCompletesOnboarding() async {
-    let attempts = LockIsolated(0)
-    let coordinator = withDependencies {
-      $0.userClient.completeOnboarding = {
-        attempts.withValue { $0 += 1 }
-        if attempts.value == 1 { throw DiskFull() }
-        return OnboardingProgress(completedAt: .mockNow)
-      }
-      $0.logger.log = { _ in }
-    } operation: {
-      AppCoordinator(appVersion: "1.0 (1)")
-    }
-
-    await coordinator.getStartedButtonTapped()
-    await coordinator.alertButtonTapped(.retryGetStarted)
-
-    #expect(attempts.value == 2)
-    #expect(coordinator.destination == nil)
-    #expect(coordinator.flow == .main)
-  }
-
-  @Test func alertCancelDismissesWithoutRetrying() async {
-    let attempts = LockIsolated(0)
-    let coordinator = withDependencies {
-      $0.userClient.completeOnboarding = {
-        attempts.withValue { $0 += 1 }
-        throw DiskFull()
-      }
-      $0.logger.log = { _ in }
-    } operation: {
-      AppCoordinator(appVersion: "1.0 (1)")
-    }
-
-    await coordinator.getStartedButtonTapped()
-    await coordinator.alertButtonTapped(nil)
-
-    #expect(attempts.value == 1)
-    #expect(coordinator.destination == nil)
   }
 
   @Test func activityFailureIsLogged() async {
@@ -217,4 +166,4 @@ struct AppCoordinatorTests {
   }
 }
 
-private struct DiskFull: Error {}
+struct DiskFull: Error {}

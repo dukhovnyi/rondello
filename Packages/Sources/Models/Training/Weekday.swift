@@ -1,0 +1,10 @@
+/// Days of the week, Monday first (ISO 8601). Raw values are persisted.
+public enum Weekday: String, CaseIterable, Codable, Comparable, Sendable {
+  case monday, tuesday, wednesday, thursday, friday, saturday, sunday
+
+  public static func < (lhs: Self, rhs: Self) -> Bool {
+    lhs.index < rhs.index
+  }
+
+  private var index: Int { Self.allCases.firstIndex(of: self) ?? 0 }
+}
