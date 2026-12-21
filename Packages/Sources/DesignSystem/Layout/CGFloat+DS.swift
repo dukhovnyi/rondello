@@ -1,0 +1,41 @@
+import CoreGraphics
+
+public extension CGFloat {
+  /// Design-system spacing, radii and sizes.
+  enum ds {
+    public enum spacing {
+      public static let xs: CGFloat = 4
+      public static let s: CGFloat = 8
+      public static let m: CGFloat = 12
+      public static let l: CGFloat = 16
+      public static let xl: CGFloat = 24
+      public static let xxl: CGFloat = 32
+      /// Horizontal screen margin.
+      public static let margin: CGFloat = 24
+    }
+
+    public enum radius {
+      public static let tag: CGFloat = 3
+      public static let button: CGFloat = 4
+      public static let control: CGFloat = 4
+      public static let card: CGFloat = 6
+      public static let field: CGFloat = 6
+      public static let banner: CGFloat = 6
+    }
+
+    public enum size {
+      /// Minimum tappable area (Apple HIG).
+      public static let hitTarget: CGFloat = 44
+      public static let buttonLarge: CGFloat = 56
+      public static let buttonSmall: CGFloat = 40
+      public static let field: CGFloat = 56
+      public static let iconButton: CGFloat = 44
+    }
+
+    public enum border {
+      public static let hairline: CGFloat = 1
+      public static let emphasis: CGFloat = 1.5
+      public static let focus: CGFloat = 2
+    }
+  }
+}

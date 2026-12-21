@@ -1,0 +1,38 @@
+import DesignSystem
+import SwiftUI
+
+/// All sections of one page, without scrolling. Public so snapshot tests can render it.
+public struct PlaybookPageContent: View {
+  private let page: PlaybookPage
+
+  public init(page: PlaybookPage) {
+    self.page = page
+  }
+
+  public var body: some View {
+    VStack(alignment: .leading, spacing: CGFloat.ds.spacing.xxl) {
+      Text(verbatim: page.symbol)
+        .font(.system(.footnote, design: .monospaced))
+        .foregroundStyle(Color.ds.text.secondary)
+      switch page {
+      case .colors: ColorsPage()
+      case .typography: TypographyPage()
+      case .layout: LayoutPage()
+      case .button: ButtonPage()
+      case .iconButton: IconButtonPage()
+      case .chip: ChipPage()
+      case .toggleSwitch: SwitchPage()
+      case .checkbox: CheckboxPage()
+      case .radio: RadioPage()
+      case .textField: TextFieldPage()
+      case .progressHeader: ProgressHeaderPage()
+      case .banner: BannerPage()
+      case .tag: TagPage()
+      case .card: CardPage()
+      case .categoryGlyph: CategoryGlyphPage()
+      case .logo: LogoPage()
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}

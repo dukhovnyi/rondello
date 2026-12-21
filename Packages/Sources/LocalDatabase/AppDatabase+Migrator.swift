@@ -1,0 +1,55 @@
+import GRDB
+
+extension AppDatabase {
+  /// Versioned schema history. Rules (see the `offline-first-persistence` skill):
+  /// - Never edit or reorder a registered migration once it shipped; add a new one.
+  /// - Migrations are additive. No `eraseDatabaseOnSchemaChange`, ever.
+  /// - Every synced row has `id` (client UUID), `updatedAt`, `deletedAt`, `syncState`.
+  /// - Each new migration gets a test in `LocalDatabaseTests` that migrates a database
+  ///   holding rows from the previous version and checks nothing was lost.
+  public static var migrator: DatabaseMigrator {
+    var migrator = DatabaseMigrator()
+    migrator.registerMigration(Migration.v1_user) { db in
+      try db.create(table: Table.userProfile) { t in
+        t.primaryKey("id", .text)
+        t.column("displayName", .text)
+        t.column("unitSystem", .text).notNull()
+        t.column("homeGymID", .text)  // becomes a reference once the gym table exists
+        t.column("createdAt", .datetime).notNull()
+        t.column("updatedAt", .datetime).notNull()
+        t.column("deletedAt", .datetime)
+        t.column("syncState", .text).notNull().defaults(to: SyncState.pending.rawValue)
+      }
+
+      try db.create(table: Table.onboardingProgress) { t in
+        t.primaryKey("userID", .text)
+          .references(Table.userProfile, onDelete: .cascade)
+        t.column("completedSteps", .jsonText).notNull().defaults(to: "[]")
+        t.column("completedAt", .datetime)
+        t.column("updatedAt", .datetime).notNull()
+      }
+
+      // Device-local, never synced: a single row with id 1.
+      try db.create(table: Table.appUsage) { t in
+        t.primaryKey("id", .integer).check { $0 == 1 }
+        t.column("firstLaunchAt", .datetime).notNull()
+        t.column("lastLaunchAt", .datetime).notNull()
+        t.column("lastActiveAt", .datetime).notNull()
+        t.column("launchCount", .integer).notNull()
+        t.column("appVersion", .text).notNull()
+        t.column("previousAppVersion", .text)
+      }
+    }
+    return migrator
+  }
+
+  public enum Migration {
+    public static let v1_user = "v1_user"
+  }
+
+  public enum Table {
+    public static let userProfile = "userProfile"
+    public static let onboardingProgress = "onboardingProgress"
+    public static let appUsage = "appUsage"
+  }
+}
