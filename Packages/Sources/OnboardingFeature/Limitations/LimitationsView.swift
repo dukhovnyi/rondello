@@ -5,9 +5,11 @@ import SwiftUINavigation
 
 public struct LimitationsView: View {
   @Bindable var model: LimitationsModel
+  private let mode: StepMode
 
-  public init(model: LimitationsModel) {
+  public init(model: LimitationsModel, mode: StepMode = .onboarding) {
     self.model = model
+    self.mode = mode
   }
 
   public var body: some View {
@@ -44,7 +46,7 @@ public struct LimitationsView: View {
       .dsTextStyle(.bodyS)
       .foregroundStyle(Color.ds.text.secondary)
     } footer: {
-      DSButton("Continue") { Task { await model.continueButtonTapped() } }
+      StepSubmitButton(mode: mode) { await model.continueButtonTapped() }
         .disabled(!model.canContinue)
     }
     .alert($model.alert) { action in await model.alertButtonTapped(action) }

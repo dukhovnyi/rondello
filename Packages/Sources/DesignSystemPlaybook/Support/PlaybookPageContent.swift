@@ -29,6 +29,8 @@ public struct PlaybookPageContent: View {
       case .banner: BannerPage()
       case .tag: TagPage()
       case .card: CardPage()
+      case .listRow: ListRowPage()
+      case .avatar: AvatarPage()
       case .categoryGlyph: CategoryGlyphPage()
       case .logo: LogoPage()
       case .tabBar: TabBarPage()

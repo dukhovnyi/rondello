@@ -219,6 +219,27 @@ let package = Package(
       ]
     ),
     .target(
+      name: "SettingsFeature",
+      dependencies: [
+        "Models",
+        "UserClient",
+        "LoggerClient",
+        "DesignSystem",
+        .product(name: "SwiftUINavigation", package: "swift-navigation"),
+        .product(name: "IssueReporting", package: "swift-issue-reporting"),
+      ],
+      swiftSettings: [.defaultIsolation(MainActor.self)]
+    ),
+    .testTarget(
+      name: "SettingsFeatureTests",
+      dependencies: [
+        "SettingsFeature",
+        "TestSupport",
+        .product(name: "DependenciesTestSupport", package: "swift-dependencies"),
+        .product(name: "CustomDump", package: "swift-custom-dump"),
+      ]
+    ),
+    .target(
       name: "AppFeature",
       dependencies: [
         "Models",
@@ -228,6 +249,7 @@ let package = Package(
         "LoggerClient",
         "OnboardingFeature",
         "GymsFeature",
+        "SettingsFeature",
         "DesignSystem",
         .product(name: "SwiftUINavigation", package: "swift-navigation"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),

@@ -32,6 +32,7 @@ public extension CGFloat {
       public static let buttonSmall: CGFloat = 40
       public static let field: CGFloat = 56
       public static let iconButton: CGFloat = 44
+      public static let avatar: CGFloat = 56
     }
 
     public enum border {

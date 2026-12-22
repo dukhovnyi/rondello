@@ -11,7 +11,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
   // Feedback
   case banner, tag
   // Content
-  case card, categoryGlyph, logo
+  case card, listRow, avatar, categoryGlyph, logo
   // Navigation
   case tabBar
 
@@ -24,7 +24,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .chip, .toggleSwitch, .checkbox, .radio: .selection
     case .textField, .progressHeader: .inputs
     case .banner, .tag: .feedback
-    case .card, .categoryGlyph, .logo: .content
+    case .card, .listRow, .avatar, .categoryGlyph, .logo: .content
     case .tabBar: .navigation
     }
   }
@@ -45,6 +45,8 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .banner: "Banner"
     case .tag: "Tag"
     case .card: "Card"
+    case .listRow: "List Row"
+    case .avatar: "Avatar"
     case .categoryGlyph: "Category Glyph"
     case .logo: "Logo"
     case .tabBar: "Tab Bar"
@@ -68,6 +70,8 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .banner: "DSBanner"
     case .tag: "DSTag"
     case .card: "DSCard"
+    case .listRow: "DSListRow"
+    case .avatar: "DSAvatar"
     case .categoryGlyph: "DSCategoryGlyph"
     case .logo: "DSLogo"
     case .tabBar: "DSTabBar"
@@ -90,6 +94,8 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .banner: "info.circle"
     case .tag: "tag"
     case .card: "rectangle.on.rectangle"
+    case .listRow: "list.bullet.rectangle"
+    case .avatar: "person.crop.circle"
     case .categoryGlyph: "circle.grid.cross"
     case .logo: "circle.circle"
     case .tabBar: "dock.rectangle"

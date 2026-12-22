@@ -5,9 +5,11 @@ import SwiftUINavigation
 
 public struct StartingPointView: View {
   @Bindable var model: StartingPointModel
+  private let mode: StepMode
 
-  public init(model: StartingPointModel) {
+  public init(model: StartingPointModel, mode: StepMode = .onboarding) {
     self.model = model
+    self.mode = mode
   }
 
   public var body: some View {
@@ -53,7 +55,7 @@ public struct StartingPointView: View {
         }
       }
     } footer: {
-      DSButton("Continue") { Task { await model.continueButtonTapped() } }
+      StepSubmitButton(mode: mode) { await model.continueButtonTapped() }
         .disabled(!model.canContinue)
     }
     .animation(.default, value: model.isReturning)

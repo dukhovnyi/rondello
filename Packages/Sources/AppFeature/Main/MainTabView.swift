@@ -9,17 +9,26 @@ struct MainTabView: View {
       // `TabView` keeps every tab's state alive; its own bar is replaced by `DSTabBar`.
       TabView(selection: Binding(get: { coordinator.selectedTab }, set: { coordinator.tabTapped($0) })) {
         ForEach(MainTab.allCases, id: \.self) { tab in
-          TabPlaceholderView(title: tab.title)
+          root(of: tab)
             .toolbar(.hidden, for: .tabBar)
             .tag(tab)
         }
       }
-      DSTabBar(
-        items: MainTab.allCases.map { DSTabItem(id: $0, title: $0.title, systemImage: $0.systemImage) },
-        selection: coordinator.selectedTab
-      ) { coordinator.tabTapped($0) }
+      if coordinator.isTabBarVisible {
+        DSTabBar(
+          items: MainTab.allCases.map { DSTabItem(id: $0, title: $0.title, systemImage: $0.systemImage) },
+          selection: coordinator.selectedTab
+        ) { coordinator.tabTapped($0) }
+      }
     }
     .background(Color.ds.bg.canvas)
+  }
+
+  @ViewBuilder private func root(of tab: MainTab) -> some View {
+    switch tab {
+    case .today: TodayCoordinatorView(coordinator: coordinator.today)
+    case .plan, .progress, .gyms: TabPlaceholderView(title: tab.title)
+    }
   }
 }
 

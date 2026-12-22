@@ -5,9 +5,11 @@ import SwiftUINavigation
 
 public struct GoalView: View {
   @Bindable var model: GoalModel
+  private let mode: StepMode
 
-  public init(model: GoalModel) {
+  public init(model: GoalModel, mode: StepMode = .onboarding) {
     self.model = model
+    self.mode = mode
   }
 
   public var body: some View {
@@ -29,7 +31,7 @@ public struct GoalView: View {
       }
       .padding(.top, CGFloat.ds.spacing.s)
     } footer: {
-      DSButton("Continue") { Task { await model.continueButtonTapped() } }
+      StepSubmitButton(mode: mode) { await model.continueButtonTapped() }
         .disabled(!model.canContinue)
     }
     .alert($model.alert) { action in await model.alertButtonTapped(action) }

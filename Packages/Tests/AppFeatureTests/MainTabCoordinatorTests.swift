@@ -17,4 +17,15 @@ struct MainTabCoordinatorTests {
     coordinator.tabTapped(tab)
     #expect(coordinator.selectedTab == tab)
   }
+
+  @Test func tabBarHidesOnlyWhileTodayShowsAPushedScreen() {
+    let coordinator = MainTabCoordinator()
+    #expect(coordinator.isTabBarVisible)
+
+    coordinator.today.profileButtonTapped()
+    #expect(!coordinator.isTabBarVisible)
+
+    coordinator.today.path.removeLast()
+    #expect(coordinator.isTabBarVisible)
+  }
 }

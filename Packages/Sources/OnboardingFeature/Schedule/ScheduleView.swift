@@ -5,9 +5,11 @@ import SwiftUINavigation
 
 public struct ScheduleView: View {
   @Bindable var model: ScheduleModel
+  private let mode: StepMode
 
-  public init(model: ScheduleModel) {
+  public init(model: ScheduleModel, mode: StepMode = .onboarding) {
     self.model = model
+    self.mode = mode
   }
 
   public var body: some View {
@@ -46,7 +48,7 @@ public struct ScheduleView: View {
 
       summary
     } footer: {
-      DSButton("Continue") { Task { await model.continueButtonTapped() } }
+      StepSubmitButton(mode: mode) { await model.continueButtonTapped() }
         .disabled(!model.canContinue)
     }
     .alert($model.alert) { action in await model.alertButtonTapped(action) }
