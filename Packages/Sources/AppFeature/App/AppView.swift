@@ -23,8 +23,8 @@ public struct AppView: View {
       LaunchView()
     case let .onboarding(onboarding):
       OnboardingCoordinatorView(coordinator: onboarding)
-    case .main:
-      HomePlaceholderView(displayName: coordinator.user?.displayName)
+    case let .main(main):
+      MainTabView(coordinator: main)
     case .launchFailed:
       LaunchFailedView {
         Task { await coordinator.retryButtonTapped() }

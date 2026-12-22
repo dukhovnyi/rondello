@@ -29,7 +29,7 @@ struct AppCoordinatorTests {
 
     await coordinator.task()
 
-    #expect(coordinator.flow == .main)
+    #expect(coordinator.flow.main?.selectedTab == .today)
     expectNoDifference(coordinator.user, .mock)
     #expect(recordedVersion.value == "1.0 (1)")
   }
@@ -68,7 +68,7 @@ struct AppCoordinatorTests {
     await coordinator.task()
     try #require(coordinator.flow.onboarding).onFinished()
 
-    #expect(coordinator.flow == .main)
+    #expect(coordinator.flow.main?.selectedTab == .today)
   }
 
   @Test func storageFailureIsLoggedShowsLaunchFailedAndRetryRecovers() async {

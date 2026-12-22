@@ -12,7 +12,7 @@ public struct StartingPointView: View {
 
   public var body: some View {
     DSStepScreen(title: "Where are you starting from?", subtitle: nil) {
-      VStack(alignment: .leading, spacing: CGFloat.ds.spacing.m) {
+      VStack(alignment: .leading, spacing: CGFloat.ds.spacing.step) {
         DSSectionLabel("Experience")
         DSFlowLayout {
           ForEach(ExperienceLevel.allCases, id: \.self) { level in
@@ -37,7 +37,7 @@ public struct StartingPointView: View {
       }
 
       if model.isReturning {
-        VStack(alignment: .leading, spacing: CGFloat.ds.spacing.m) {
+        VStack(alignment: .leading, spacing: CGFloat.ds.spacing.step) {
           DSSectionLabel("How long was the break?")
           DSFlowLayout {
             ForEach(BreakLength.allCases, id: \.self) { length in
@@ -47,8 +47,7 @@ public struct StartingPointView: View {
             }
           }
           DSBanner(
-            "Return mode",
-            message: "Loads start ~30% below your test results and grow by at most 5% a week.",
+            message: "Return mode: loads start ~30% below your test results and grow by at most 5% a week.",
             kind: .info
           )
         }

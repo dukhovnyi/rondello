@@ -1,13 +1,14 @@
 import SwiftUI
 
 /// Figma `Banner`: icon, title and message on a tinted background.
+/// Onboarding uses the message-only form: icon and one `Body/S` text.
 public struct DSBanner: View {
   public enum Kind: String, CaseIterable, Sendable {
     case info, success, warning, promo
   }
 
   private let kind: Kind
-  private let title: LocalizedStringKey
+  private let title: LocalizedStringKey?
   private let message: LocalizedStringKey?
   private let systemImage: String
 
@@ -23,8 +24,20 @@ public struct DSBanner: View {
     self.systemImage = systemImage
   }
 
+  /// Message-only banner: icon and one line of body text, no title.
+  public init(
+    message: LocalizedStringKey,
+    kind: Kind = .info,
+    systemImage: String = "info.circle"
+  ) {
+    self.kind = kind
+    self.title = nil
+    self.message = message
+    self.systemImage = systemImage
+  }
+
   public var body: some View {
-    HStack(alignment: .top, spacing: CGFloat.ds.spacing.m) {
+    HStack(alignment: .top, spacing: title == nil ? 10 : CGFloat.ds.spacing.m) {
       Image(systemName: systemImage)
         .font(.system(size: 17, weight: .medium))
         .foregroundStyle(iconColor)
@@ -32,8 +45,10 @@ public struct DSBanner: View {
         .accessibilityHidden(true)
 
       VStack(alignment: .leading, spacing: 2) {
-        Text(title)
-          .dsTextStyle(.bodyMSemibold)
+        if let title {
+          Text(title)
+            .dsTextStyle(.bodyMSemibold)
+        }
         if let message {
           Text(message)
             .dsTextStyle(.bodyS)

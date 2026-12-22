@@ -13,7 +13,8 @@ public struct GoalView: View {
   public var body: some View {
     DSStepScreen(
       title: "What are you training for?",
-      subtitle: "This shapes your weekly mix. You can change it anytime."
+      subtitle: "This shapes your weekly mix. You can change it anytime.",
+      spacing: CGFloat.ds.spacing.m
     ) {
       VStack(spacing: CGFloat.ds.spacing.m) {
         ForEach(TrainingGoal.allCases, id: \.self) { goal in
@@ -26,6 +27,7 @@ public struct GoalView: View {
           )
         }
       }
+      .padding(.top, CGFloat.ds.spacing.s)
     } footer: {
       DSButton("Continue") { Task { await model.continueButtonTapped() } }
         .disabled(!model.canContinue)

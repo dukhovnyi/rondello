@@ -6,34 +6,44 @@ import SwiftUI
 public struct DSStepScreen<Content: View, Footer: View>: View {
   private let title: LocalizedStringKey
   private let subtitle: LocalizedStringKey?
+  private let titleStyle: DSTextStyle
+  private let subtitleStyle: DSTextStyle
+  private let spacing: CGFloat
   private let content: Content
   private let footer: Footer
 
+  /// - Parameters:
+  ///   - titleStyle: `Display/L` on most steps; denser screens (equipment checklist) use `Display/M`.
+  ///   - spacing: One gap for title, subtitle and content sections, as in Figma's auto layout.
   public init(
     title: LocalizedStringKey,
     subtitle: LocalizedStringKey? = nil,
+    titleStyle: DSTextStyle = .display2,
+    subtitleStyle: DSTextStyle = .bodyM,
+    spacing: CGFloat = CGFloat.ds.spacing.step,
     @ViewBuilder content: () -> Content,
     @ViewBuilder footer: () -> Footer
   ) {
     self.title = title
     self.subtitle = subtitle
+    self.titleStyle = titleStyle
+    self.subtitleStyle = subtitleStyle
+    self.spacing = spacing
     self.content = content()
     self.footer = footer()
   }
 
   public var body: some View {
     ScrollView {
-      VStack(alignment: .leading, spacing: CGFloat.ds.spacing.xl) {
-        VStack(alignment: .leading, spacing: CGFloat.ds.spacing.m) {
-          Text(title)
-            .dsTextStyle(.display2)
-            .foregroundStyle(Color.ds.text.primary)
-            .accessibilityAddTraits(.isHeader)
-          if let subtitle {
-            Text(subtitle)
-              .dsTextStyle(.bodyM)
-              .foregroundStyle(Color.ds.text.secondary)
-          }
+      VStack(alignment: .leading, spacing: spacing) {
+        Text(title)
+          .dsTextStyle(titleStyle)
+          .foregroundStyle(Color.ds.text.primary)
+          .accessibilityAddTraits(.isHeader)
+        if let subtitle {
+          Text(subtitle)
+            .dsTextStyle(subtitleStyle)
+            .foregroundStyle(Color.ds.text.secondary)
         }
         content
       }

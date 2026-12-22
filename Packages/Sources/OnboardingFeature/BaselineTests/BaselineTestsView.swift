@@ -12,7 +12,8 @@ public struct BaselineTestsView: View {
   public var body: some View {
     DSStepScreen(
       title: "Let's find your starting point",
-      subtitle: "Three easy tests instead of a 1RM. Enter recent numbers, or test in your first session."
+      subtitle: "Three easy tests instead of a 1RM. Enter recent numbers, or test in your first session.",
+      spacing: CGFloat.ds.spacing.m
     ) {
       VStack(spacing: CGFloat.ds.spacing.m) {
         TestCard(
@@ -49,17 +50,23 @@ public struct BaselineTestsView: View {
 
       if model.isReturnMode {
         DSBanner(
-          "Return mode is on",
-          message: "Your first loads will be ~30% below these estimates.",
+          message: "Return mode is on. Your first loads will be ~30% below these estimates.",
           kind: .info
         )
       }
     } footer: {
       DSButton("Build my first week") { Task { await model.buildButtonTapped() } }
         .disabled(!model.canBuild)
-      DSButton("Test in my first session instead", variant: .ghost, trailingSystemImage: nil) {
+      Button {
         Task { await model.testInFirstSessionButtonTapped() }
+      } label: {
+        Text("Test in my first session instead")
+          .dsTextStyle(.bodyMSemibold)
+          .foregroundStyle(Color.ds.text.secondary)
+          .frame(maxWidth: .infinity, minHeight: CGFloat.ds.size.hitTarget)
+          .contentShape(Rectangle())
       }
+      .buttonStyle(.plain)
     }
     .alert($model.alert) { action in await model.alertButtonTapped(action) }
   }
@@ -76,17 +83,17 @@ private struct TestCard: View {
   let keyboard: UIKeyboardType
 
   var body: some View {
-    DSCard {
+    DSCard(padding: 14) {
       HStack(spacing: CGFloat.ds.spacing.m) {
         Text(verbatim: "\(number)")
           .dsTextStyle(.bodyMSemibold)
           .foregroundStyle(Color.ds.text.inverse)
-          .frame(width: 24, height: 24)
-          .background(RoundedRectangle(cornerRadius: CGFloat.ds.radius.button).fill(Color.ds.bg.inverse))
+          .frame(width: 28, height: 28)
+          .background(RoundedRectangle(cornerRadius: CGFloat.ds.radius.control).fill(Color.ds.bg.inverse))
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 2) {
           Text(title)
-            .dsTextStyle(.bodyMSemibold)
+            .dsTextStyle(.bodyLSemibold)
             .foregroundStyle(Color.ds.text.primary)
           Text(detail)
             .dsTextStyle(.bodyS)
@@ -103,20 +110,20 @@ private struct TestCard: View {
             .dsLabelStyle()
             .foregroundStyle(Color.ds.text.secondary)
         }
-        .frame(width: 72)
-        .padding(.vertical, CGFloat.ds.spacing.s)
+        .frame(width: 72, height: 50)
         .background(
-          RoundedRectangle(cornerRadius: CGFloat.ds.radius.field, style: .continuous)
+          RoundedRectangle(cornerRadius: CGFloat.ds.radius.control, style: .continuous)
             .fill(Color.ds.bg.sunken)
         )
         .overlay {
           if isInvalid {
-            RoundedRectangle(cornerRadius: CGFloat.ds.radius.field, style: .continuous)
+            RoundedRectangle(cornerRadius: CGFloat.ds.radius.control, style: .continuous)
               .strokeBorder(Color.ds.field.borderError, lineWidth: CGFloat.ds.border.focus)
           }
         }
         .accessibilityValue(isInvalid ? Text("Check this number") : Text(""))
       }
+      .frame(minHeight: 100 - 2 * 14)
     }
   }
 }

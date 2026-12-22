@@ -10,13 +10,8 @@ public struct WelcomeView: View {
 
   public var body: some View {
     VStack(spacing: 0) {
-      DSLogo(.wordmark, height: 24)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, CGFloat.ds.spacing.s)
-
-      hero
+      DSLogo(.lockupStacked, height: 190)
         .frame(maxHeight: .infinity)
-        .padding(.vertical, CGFloat.ds.spacing.s)
 
       VStack(spacing: CGFloat.ds.spacing.m) {
         Text("Train the gym you're in.")
@@ -28,29 +23,13 @@ public struct WelcomeView: View {
           .foregroundStyle(Color.ds.text.secondary)
       }
       .multilineTextAlignment(.center)
-      .padding(.bottom, CGFloat.ds.spacing.xl)
+      .padding(.bottom, 18)
 
       DSButton("Get started") { model.getStartedButtonTapped() }
         .padding(.bottom, CGFloat.ds.spacing.l)
     }
     .padding(.horizontal, CGFloat.ds.spacing.margin)
     .background(Color.ds.bg.canvas)
-  }
-
-  /// Photo slot (placeholder in Figma) with the yellow X multiplied over it.
-  private var hero: some View {
-    ZStack {
-      Rectangle()
-        .fill(Color.ds.bg.sunken)
-        .aspectRatio(300.0 / 450.0, contentMode: .fit)
-      Image("WelcomeX", bundle: .module)
-        .resizable()
-        .scaledToFit()
-        .frame(maxWidth: 250)
-        .padding(.horizontal, CGFloat.ds.spacing.xl)
-        .blendMode(.multiply)
-    }
-    .accessibilityHidden(true)
   }
 }
 

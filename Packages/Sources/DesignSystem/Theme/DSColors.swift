@@ -144,7 +144,8 @@ public extension DSColors {
     card = Card(
       bg: s.bg.surface, border: s.border.default, borderSelected: s.border.strong, inverseBg: s.bg.inverse
     )
-    progress = Progress(fill: s.brand.primary, track: s.border.default)
+    // Figma `Onboarding Header` fills done segments with bg/inverse.
+    progress = Progress(fill: s.bg.inverse, track: s.border.default)
     tabbar = TabBar(
       bg: s.bg.surface, border: s.border.default, active: s.text.primary,
       inactive: s.text.tertiary, indicator: s.brand.primary

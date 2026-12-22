@@ -12,6 +12,8 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
   case banner, tag
   // Content
   case card, categoryGlyph, logo
+  // Navigation
+  case tabBar
 
   public var id: Self { self }
 
@@ -23,6 +25,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .textField, .progressHeader: .inputs
     case .banner, .tag: .feedback
     case .card, .categoryGlyph, .logo: .content
+    case .tabBar: .navigation
     }
   }
 
@@ -44,6 +47,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .card: "Card"
     case .categoryGlyph: "Category Glyph"
     case .logo: "Logo"
+    case .tabBar: "Tab Bar"
     }
   }
 
@@ -66,6 +70,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .card: "DSCard"
     case .categoryGlyph: "DSCategoryGlyph"
     case .logo: "DSLogo"
+    case .tabBar: "DSTabBar"
     }
   }
 
@@ -87,6 +92,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .card: "rectangle.on.rectangle"
     case .categoryGlyph: "circle.grid.cross"
     case .logo: "circle.circle"
+    case .tabBar: "dock.rectangle"
     }
   }
 }

@@ -23,6 +23,8 @@ public extension Font {
     public static var bodyM: Font { .subheadline }
     /// 15 pt semibold. Figma `Body/M Semibold`.
     public static var bodyMSemibold: Font { .subheadline.weight(.semibold) }
+    /// Body/L Semibold: SF Pro 17 semibold.
+    public static var bodyLSemibold: Font { .body.weight(.semibold) }
     /// 13 pt regular. Figma `Body/S`.
     public static var bodyS: Font { .footnote }
 

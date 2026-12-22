@@ -29,12 +29,18 @@ public struct ScheduleView: View {
         }
       }
 
-      group("Preferred days") {
-        ForEach(Weekday.allCases, id: \.self) { day in
-          DSChip(day.initial, isSelected: model.schedule.preferredDays.contains(day)) {
-            model.dayTapped(day)
+      VStack(alignment: .leading, spacing: CGFloat.ds.spacing.step) {
+        DSSectionLabel("Preferred days")
+        HStack(spacing: 0) {
+          ForEach(Weekday.allCases, id: \.self) { day in
+            DSDayChip(day.initial, isSelected: model.schedule.preferredDays.contains(day)) {
+              model.dayTapped(day)
+            }
+            .accessibilityLabel(Text(day.name))
+            if day != Weekday.allCases.last {
+              Spacer(minLength: 0)
+            }
           }
-          .accessibilityLabel(Text(day.name))
         }
       }
 
@@ -47,7 +53,7 @@ public struct ScheduleView: View {
   }
 
   private func group<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
-    VStack(alignment: .leading, spacing: CGFloat.ds.spacing.m) {
+    VStack(alignment: .leading, spacing: CGFloat.ds.spacing.step) {
       DSSectionLabel(title)
       DSFlowLayout { content() }
     }
@@ -55,8 +61,8 @@ public struct ScheduleView: View {
 
   private var summary: some View {
     DSCard {
-      VStack(alignment: .leading, spacing: CGFloat.ds.spacing.s) {
-        HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds.spacing.s) {
+      VStack(alignment: .leading, spacing: CGFloat.ds.spacing.xs) {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
           Text(verbatim: "\(model.schedule.daysPerWeek) × \(model.schedule.sessionMinutes)")
             .font(.ds.metric(size: 40))
             .foregroundStyle(Color.ds.text.primary)

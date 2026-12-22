@@ -13,9 +13,10 @@ public struct AddGymView: View {
   public var body: some View {
     DSStepScreen(
       title: "Add your gym",
-      subtitle: "Your plan only uses what this gym has. You can add more gyms later."
+      subtitle: "Your plan only uses what this gym has. You can add more gyms later.",
+      spacing: CGFloat.ds.spacing.m
     ) {
-      DSTextField("Gym name", text: $model.name, placeholder: "e.g. Box Poblenou")
+      DSTextField("Gym name (optional)", text: $model.name, placeholder: "My gym")
         .textInputAutocapitalization(.words)
         .submitLabel(.done)
 

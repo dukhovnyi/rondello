@@ -31,6 +31,7 @@ public struct PlaybookPageContent: View {
       case .card: CardPage()
       case .categoryGlyph: CategoryGlyphPage()
       case .logo: LogoPage()
+      case .tabBar: TabBarPage()
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

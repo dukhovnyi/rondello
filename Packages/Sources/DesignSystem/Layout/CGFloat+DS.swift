@@ -12,6 +12,8 @@ public extension CGFloat {
       public static let xxl: CGFloat = 32
       /// Horizontal screen margin.
       public static let margin: CGFloat = 24
+      /// Gap between sections of a step screen (Figma onboarding frames' auto layout).
+      public static let step: CGFloat = 14
     }
 
     public enum radius {

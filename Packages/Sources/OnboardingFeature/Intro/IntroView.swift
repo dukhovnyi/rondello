@@ -10,7 +10,7 @@ public struct IntroView: View {
 
   public var body: some View {
     VStack(spacing: 0) {
-      DSLogo(.wordmark, height: 24)
+      DSLogo(.lockupHorizontal, height: 24)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, CGFloat.ds.spacing.margin)
         .padding(.top, CGFloat.ds.spacing.s)
@@ -80,7 +80,7 @@ private struct PageDots: View {
     HStack(spacing: 6) {
       ForEach(0..<count, id: \.self) { index in
         Capsule(style: .circular)
-          .fill(index == current ? Color.ds.progress.fill : Color.ds.progress.track)
+          .fill(index == current ? Color.ds.text.primary : Color.ds.text.tertiary)
           .frame(width: index == current ? 20 : 6, height: 6)
       }
     }

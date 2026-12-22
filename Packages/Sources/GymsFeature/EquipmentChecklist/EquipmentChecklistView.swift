@@ -14,22 +14,24 @@ public struct EquipmentChecklistView: View {
   public var body: some View {
     DSStepScreen(
       title: "What's in \(model.gym.name)?",
-      subtitle: "Ticked items are used in your plan."
+      subtitle: "Ticked from your template. Untick what your gym doesn't have, or carry on and fix it later.",
+      titleStyle: .display3,
+      subtitleStyle: .bodyS,
+      spacing: 10
     ) {
       filters
-      ForEach(model.visibleGroups, id: \.self) { group in
-        VStack(alignment: .leading, spacing: 0) {
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach(model.visibleGroups, id: \.self) { group in
           DSSectionLabel(group.title)
-            .padding(.bottom, CGFloat.ds.spacing.s)
+            .padding(.top, 14)
+            .padding(.bottom, 2)
           ForEach(Equipment.inGroup(group), id: \.self) { item in
-            Divider()
             row(item)
           }
-          Divider()
         }
       }
     } footer: {
-      DSButton("Save gym · \(model.selectedCount) items") { Task { await model.saveButtonTapped() } }
+      DSButton("Looks right · \(model.selectedCount) items") { Task { await model.saveButtonTapped() } }
         .disabled(model.isSaving)
     }
     .alert($model.alert) { action in await model.alertButtonTapped(action) }
@@ -49,20 +51,9 @@ public struct EquipmentChecklistView: View {
 
   private func row(_ item: Equipment) -> some View {
     let isOn = model.isSelected(item)
-    return Toggle(isOn: Binding(get: { isOn }, set: { _ in model.equipmentToggled(item) })) {
-      VStack(alignment: .leading, spacing: 2) {
-        Text(item.title)
-          .dsTextStyle(.bodyMSemibold)
-          .foregroundStyle(isOn ? Color.ds.text.primary : Color.ds.text.tertiary)
-        if !isOn {
-          Text("Not available")
-            .dsTextStyle(.bodyS)
-            .foregroundStyle(Color.ds.text.secondary)
-        }
-      }
-      .padding(.vertical, CGFloat.ds.spacing.m)
+    return DSEquipmentRow(item.title, detail: isOn ? nil : "Not available", isOn: isOn) {
+      model.equipmentToggled(item)
     }
-    .toggleStyle(.dsCheckbox)
   }
 }
 

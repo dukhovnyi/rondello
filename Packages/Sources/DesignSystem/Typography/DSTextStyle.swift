@@ -3,7 +3,7 @@ import SwiftUI
 /// Figma text styles: font + tracking + case.
 public enum DSTextStyle: CaseIterable, Sendable {
   case display1, display2, display3, display4
-  case bodyL, bodyM, bodyMSemibold, bodyS
+  case bodyL, bodyLSemibold, bodyM, bodyMSemibold, bodyS
   case labelCaps, labelCapsL
 
   public var font: Font {
@@ -13,6 +13,7 @@ public enum DSTextStyle: CaseIterable, Sendable {
     case .display3: .ds.display3
     case .display4: .ds.display4
     case .bodyL: .ds.bodyL
+    case .bodyLSemibold: .ds.bodyLSemibold
     case .bodyM: .ds.bodyM
     case .bodyMSemibold: .ds.bodyMSemibold
     case .bodyS: .ds.bodyS
@@ -29,7 +30,7 @@ public enum DSTextStyle: CaseIterable, Sendable {
     case .display2: -0.4
     case .display3: -0.3
     case .display4: -0.2
-    case .bodyL: -0.2
+    case .bodyL, .bodyLSemibold: -0.2
     case .bodyM, .bodyMSemibold: -0.1
     case .bodyS: 0
     case .labelCaps: 1.6

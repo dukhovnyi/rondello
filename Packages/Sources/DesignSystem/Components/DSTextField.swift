@@ -8,17 +8,23 @@ public struct DSTextField: View {
   private let placeholder: LocalizedStringKey
   private let helper: LocalizedStringKey?
   private let error: LocalizedStringKey?
+  private let minHeight: CGFloat?
 
   @FocusState private var isFocused: Bool
 
-  /// - Parameter error: When non-nil, shown instead of `helper` and the field is styled as invalid.
+  /// - Parameters:
+  ///   - error: When non-nil, shown instead of `helper` and the field is styled as invalid.
+  ///   - minHeight: Makes the field multi-line (text wraps and grows) with at least this height,
+  ///     e.g. 88 for Figma's notes field. `nil` is the standard single-line 56 pt field.
   public init(
     _ label: LocalizedStringKey,
     text: Binding<String>,
     placeholder: LocalizedStringKey = "",
     helper: LocalizedStringKey? = nil,
-    error: LocalizedStringKey? = nil
+    error: LocalizedStringKey? = nil,
+    minHeight: CGFloat? = nil
   ) {
+    self.minHeight = minHeight
     self.label = label
     self._text = text
     self.placeholder = placeholder
@@ -33,16 +39,25 @@ public struct DSTextField: View {
         .foregroundStyle(Color.ds.field.label)
         .accessibilityHidden(true)
 
-      TextField(text: $text, prompt: Text(placeholder).foregroundStyle(Color.ds.field.placeholder)) {
+      TextField(
+        text: $text,
+        prompt: Text(placeholder).foregroundStyle(Color.ds.field.placeholder),
+        axis: minHeight == nil ? .horizontal : .vertical
+      ) {
         Text(label)
       }
+      .lineLimit(minHeight == nil ? 1...1 : 2...8)
       .dsTextStyle(.bodyL)
       .foregroundStyle(Color.ds.field.fg)
       .tint(Color.ds.field.borderFocus)
       .focused($isFocused)
       .padding(.horizontal, CGFloat.ds.spacing.l)
       .padding(.vertical, CGFloat.ds.spacing.l)
-      .frame(minHeight: CGFloat.ds.size.field)
+      .frame(
+        maxWidth: .infinity,
+        minHeight: minHeight ?? CGFloat.ds.size.field,
+        alignment: minHeight == nil ? .leading : .topLeading
+      )
       .background(box.fill(Color.ds.field.bg))
       .overlay(box.strokeBorder(borderColor, lineWidth: isEmphasized ? CGFloat.ds.border.focus : CGFloat.ds.border.hairline))
       .contentShape(box)

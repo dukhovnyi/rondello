@@ -14,13 +14,28 @@ import Testing
   $0.uuid = .incrementing
 })
 struct AddGymModelTests {
-  @Test func nameIsRequired() {
+  @Test func nameIsOptional() {
     let model = AddGymModel(gym: nil)
-    #expect(!model.canContinue)
-    model.name = "   "
-    #expect(!model.canContinue)
-    model.name = "Box Poblenou"
     #expect(model.canContinue)
+    #expect(model.resolvedName == "My gym")
+    model.name = "   "
+    #expect(model.resolvedName == "My gym")
+    model.name = " Box Poblenou "
+    #expect(model.resolvedName == "Box Poblenou")
+  }
+
+  @Test func emptyNameSavesDefaultName() async {
+    let saved = LockIsolated<Gym?>(nil)
+    let model = withDependencies {
+      $0.gymClient.saveGym = { gym in saved.setValue(gym); return gym }
+    } operation: {
+      AddGymModel(gym: nil)
+    }
+    model.onContinue = { _ in }
+
+    await model.continueButtonTapped()
+
+    #expect(saved.value?.name == "My gym")
   }
 
   @Test func defaultsToRaceReadyTemplate() {

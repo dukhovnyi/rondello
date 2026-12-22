@@ -31,6 +31,7 @@ import Testing
     ("field/border-focus", \DSColors.field.borderFocus, 0xD7261E),
     ("field/border-error", \DSColors.field.borderError, 0x951812),
     ("field/placeholder", \DSColors.field.placeholder, 0xA3A39F),
+    ("progress/fill", \DSColors.progress.fill, 0x141414),
     ("progress/track", \DSColors.progress.track, 0xDEDED9),
     ("banner/info/bg", \DSColors.banner.info.bg, 0xEDEDEA),
     ("banner/success/bg", \DSColors.banner.success.bg, 0xE6F6EE),

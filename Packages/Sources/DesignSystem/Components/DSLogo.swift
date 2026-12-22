@@ -31,28 +31,30 @@ public struct DSLogo: View {
     case .mark:
       DSLogoMark(diameter: height)
     case .wordmark:
-      wordmark(height: height)
+      wordmark(size: height)
+    // Proportions from the Figma `Logo` lockups (ring, gap and wordmark size relative to height).
     case .lockupHorizontal:
-      HStack(spacing: height * 0.25) {
-        DSLogoMark(diameter: height * 0.8)
-        wordmark(height: height)
+      HStack(spacing: height * 0.245) {
+        DSLogoMark(diameter: height * 0.84)
+        wordmark(size: height * 0.98)
       }
     case .lockupStacked:
-      VStack(spacing: height * 0.06) {
-        DSLogoMark(diameter: height * 0.56)
-        wordmark(height: height * 0.36)
+      VStack(spacing: height * 0.0876) {
+        DSLogoMark(diameter: height * 0.5604)
+        wordmark(size: height * 0.3503)
       }
     }
   }
 
-  private func wordmark(height: CGFloat) -> some View {
+  /// "RONDA" set solid (line height = font size, as in Figma).
+  private func wordmark(size: CGFloat) -> some View {
     Text(verbatim: "RONDA")
-      .font(.system(size: height * 0.86, weight: .black))
-      .tracking(-height * 0.02)
+      .font(.system(size: size, weight: .black))
+      .tracking(-size * 0.02)
       .foregroundStyle(Color.ds.logo.wordmark)
       .lineLimit(1)
       .fixedSize()
-      .frame(height: height)
+      .frame(height: size)
   }
 }
 

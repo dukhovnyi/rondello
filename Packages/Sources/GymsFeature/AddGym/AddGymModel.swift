@@ -6,7 +6,7 @@ import Models
 import Observation
 import SwiftUINavigation
 
-/// Name a gym and pick the template its equipment starts from.
+/// Pick the template a gym's equipment starts from and, optionally, name it.
 /// Creates the gym the first time; later visits edit the same gym.
 @Observable
 public final class AddGymModel: HashableObject {
@@ -30,9 +30,15 @@ public final class AddGymModel: HashableObject {
     self.template = gym?.template ?? .raceReady
   }
 
+  /// Used when the name is left empty, so choosing a template is the only required tap.
+  public static let defaultName = "My gym"
+
   public var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-  public var canContinue: Bool { !trimmedName.isEmpty && !isSaving }
+  /// The name that gets saved: what the user typed, or ``defaultName``.
+  public var resolvedName: String { trimmedName.isEmpty ? Self.defaultName : trimmedName }
+
+  public var canContinue: Bool { !isSaving }
 
   public func templateTapped(_ template: GymTemplate) {
     self.template = template
@@ -43,8 +49,8 @@ public final class AddGymModel: HashableObject {
     isSaving = true
     defer { isSaving = false }
 
-    var draft = gym ?? Gym(id: Gym.ID(uuid()), name: trimmedName, template: template, createdAt: now, updatedAt: now)
-    draft.name = trimmedName
+    var draft = gym ?? Gym(id: Gym.ID(uuid()), name: resolvedName, template: template, createdAt: now, updatedAt: now)
+    draft.name = resolvedName
     draft.apply(template)
 
     do {

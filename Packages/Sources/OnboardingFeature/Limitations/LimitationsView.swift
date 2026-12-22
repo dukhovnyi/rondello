@@ -15,7 +15,7 @@ public struct LimitationsView: View {
       title: "Anything we should work around?",
       subtitle: "We'll avoid or scale movements that load these areas."
     ) {
-      VStack(alignment: .leading, spacing: CGFloat.ds.spacing.m) {
+      VStack(alignment: .leading, spacing: CGFloat.ds.spacing.step) {
         DSSectionLabel("Areas")
         DSFlowLayout {
           ForEach(BodyArea.allCases, id: \.self) { area in
@@ -32,7 +32,8 @@ public struct LimitationsView: View {
       DSTextField(
         "Notes (optional)",
         text: $model.limitations.notes,
-        placeholder: "e.g. Old disc issue, no heavy deadlifts from the floor"
+        placeholder: "e.g. Old disc issue, no heavy deadlifts from the floor",
+        minHeight: 88
       )
 
       Label {

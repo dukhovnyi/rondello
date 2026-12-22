@@ -6,6 +6,7 @@ public enum PlaybookGroup: String, CaseIterable, Identifiable, Sendable {
   case inputs
   case feedback
   case content
+  case navigation
 
   public var id: Self { self }
 

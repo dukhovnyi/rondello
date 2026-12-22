@@ -20,8 +20,7 @@ public final class AppCoordinator {
   public enum Flow: Equatable {
     case launching
     case onboarding(OnboardingCoordinator)
-    /// Placeholder until the main tab shell: will carry a `MainTabCoordinator`.
-    case main
+    case main(MainTabCoordinator)
     case launchFailed
   }
 
@@ -73,7 +72,7 @@ public final class AppCoordinator {
       let progress = try await userClient.onboardingProgress()
       self.user = user
       if progress.isCompleted {
-        flow = .main
+        flow = .main(makeMain())
       } else {
         let profile = try await userClient.fetchTrainingProfile()
         var gym: Gym?
@@ -98,8 +97,13 @@ public final class AppCoordinator {
       OnboardingCoordinator(user: user, progress: progress, profile: profile, gym: gym)
     }
     coordinator.onFinished = { [weak self] in
-      self?.flow = .main
+      guard let self else { return }
+      flow = .main(makeMain())
     }
     return coordinator
+  }
+
+  private func makeMain() -> MainTabCoordinator {
+    withDependencies(from: self) { MainTabCoordinator() }
   }
 }
