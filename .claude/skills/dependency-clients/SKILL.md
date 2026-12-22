@@ -1,6 +1,6 @@
 ---
 name: dependency-clients
-description: Write and use dependency clients with Point-Free swift-dependencies (@DependencyClient, interface/live split, test and preview values). Use for any side effect - database, network, Supabase, LLM proxy, StoreKit/RevenueCat, analytics, clock, date, UUID, logging - and when a test or preview needs to control one.
+description: Write and use dependency clients with Point-Free swift-dependencies (@DependencyClient, interface/live split, test and preview values). Use for any side effect - database, network, Supabase, StoreKit/RevenueCat, analytics, clock, date, UUID, logging - and when a test or preview needs to control one.
 ---
 
 # Dependency clients (swift-dependencies)
@@ -102,7 +102,7 @@ When a model or coordinator creates a child model, create it inside
 |---|---|---|
 | `GymClient` | gyms + equipment | local DB, later Supabase sync |
 | `ExerciseLibraryClient` | load bundled exercise library | bundled JSON |
-| `PlanClient` | get current week, request regeneration | backend LLM proxy → `PlanValidator` |
+| `PlanClient` | get current week, request regeneration | on-device `PlanBuilder` → `PlanValidator` → local store |
 | `WorkoutLogClient` | drafts, logged sets, history, PRs | local DB (offline-first) |
 | `AuthClient` | sign in, session | Supabase Auth |
 | `PurchasesClient` | offerings, purchase, entitlement stream | RevenueCat + StoreKit 2 |

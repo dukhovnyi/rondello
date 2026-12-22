@@ -18,7 +18,7 @@ App (Xcode target)          composition root: @main, live dependencies, entitlem
             ├─ <X>Client            dependency interfaces ("ports")
             ├─ Programming          pure domain engine (plan rules, substitutions, progression)
             └─ Models               entities and value types
-Data (*Live targets)        implementations of clients: DB, Supabase, StoreKit/RevenueCat, LLM proxy
+Data (*Live targets)        implementations of clients: DB, Supabase, StoreKit/RevenueCat
 ```
 
 Arrows point inward only. Concretely:
@@ -59,9 +59,9 @@ Features never import each other. Cross-feature movement goes through a coordina
 Packages/Sources/
   Models/                 Gym, Equipment, Exercise, WorkoutTemplate, WeekPlan, SetLog, PR, UserProfile
   Programming/            PlanBuilder, SubstitutionTable, ProgressionRules, PlanValidator, ReturnModeRules
-  ExerciseLibrary/        bundled JSON of exercises + loader (pure, resources)
+  ExerciseLibrary/        bundled JSON of exercises, templates, substitutions + loader (pure, resources)
   GymClient/ + Live       gyms and equipment CRUD
-  PlanClient/ + Live      fetch/generate weekly plan (calls backend LLM proxy, then validates)
+  PlanClient/ + Live      build weekly plan on-device (PlanBuilder, then PlanValidator) and persist it
   WorkoutLogClient/ + Live  offline-first journal, drafts, history, PRs
   AuthClient/ + Live      Supabase auth
   PurchasesClient/ + Live RevenueCat/StoreKit 2

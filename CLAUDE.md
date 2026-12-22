@@ -19,19 +19,19 @@ do not contradict them without saying so explicitly.
 | Where does this code go? Module boundaries, layers, Package.swift | `ios-architecture` |
 | New screen or feature end to end | `feature-scaffold` |
 | Navigation, flows, sheets, alerts, deep links | `coordinator-navigation` |
-| Any side effect: API, DB, clock, UUID, StoreKit, analytics, LLM | `dependency-clients` |
+| Any side effect: API, DB, clock, UUID, StoreKit, analytics | `dependency-clients` |
 | UI, colors, fonts, components, Figma → SwiftUI | `ronda-design-system` |
 | Writing or fixing tests | `swift-testing` |
 | Local storage, workout log, drafts, sync, migrations | `offline-first-persistence` |
-| Plan generation, exercise library, substitutions, progression, LLM output | `training-plan-safety` |
+| Plan generation, exercise library, templates, substitutions, progression | `training-plan-safety` |
 
 ## Non-negotiables
 1. Dependency rule: Features → Domain/Client interfaces → Models. Nothing imports a `*Live` target except the app target.
 2. No side effects outside a dependency client. No `Date()`, `UUID()`, `Task.sleep`, `URLSession`, singletons in features.
 3. Navigation is state. Every screen transition is a mutation of a coordinator's or view model's state, so it is testable.
 4. Never lose user data: workout log is offline-first with autosave of drafts.
-5. The LLM never writes a training plan from scratch. It only selects from the exercise library; deterministic rules validate and clamp.
-6. No API keys in the app. LLM and secrets live behind the backend.
+5. Training plans are built on-device from templates, rules and the exercise library. No LLM in plan generation (decided 2026-12-22).
+6. No API keys in the app. Secrets live behind the backend.
 7. Do not use the trademarks "CrossFit" or "HYROX" in the app name, icon, or branding.
 8. Logic ships with tests. A PR that adds logic without tests is not done.
 
