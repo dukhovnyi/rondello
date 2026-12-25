@@ -10,7 +10,7 @@ public struct WelcomeView: View {
 
   public var body: some View {
     VStack(spacing: 0) {
-      DSLogo(.lockupStacked, height: 190)
+      DSLogo(.lockupStacked, height: 151)
         .frame(maxHeight: .infinity)
 
       VStack(spacing: CGFloat.ds.spacing.m) {

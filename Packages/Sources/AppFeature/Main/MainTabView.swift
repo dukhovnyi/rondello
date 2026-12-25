@@ -28,7 +28,8 @@ struct MainTabView: View {
     switch tab {
     case .today: TodayCoordinatorView(coordinator: coordinator.today)
     case .gyms: GymsCoordinatorView(coordinator: coordinator.gyms)
-    case .plan, .progress: TabPlaceholderView(title: tab.title)
+    case .plan: PlanCoordinatorView(coordinator: coordinator.plan)
+    case .progress: TabPlaceholderView(title: tab.title)
     }
   }
 }

@@ -26,7 +26,7 @@ struct TodayCoordinatorTests {
 
     coordinator.root.profileButtonTapped()
 
-    let profile = try #require(coordinator.path.last?.profile)
+    let profile = try #require(coordinator.path.last?.profile?.root)
     await profile.task()
     #expect(profile.state == .loaded(.mock, .mock))
   }
@@ -46,7 +46,7 @@ struct TodayCoordinatorTests {
     profile.rowTapped(field)
 
     #expect(coordinator.path.count == 2)
-    let editor = try #require(coordinator.path.last)
+    let editor = try #require(coordinator.path.last?.profile)
     switch field {
     case .goal: #expect(editor.is(\.goal))
     case .schedule: #expect(editor.is(\.schedule))
@@ -59,7 +59,7 @@ struct TodayCoordinatorTests {
     let saved = LockIsolated<TrainingProfile?>(nil)
     let (coordinator, profile) = try await openProfile { saved.setValue($0) }
     profile.rowTapped(.goal)
-    let goal = try #require(coordinator.path.last?.goal)
+    let goal = try #require(coordinator.path.last?.profile?.goal)
     #expect(goal.selected == .hybrid)
 
     goal.goalTapped(.fitnessRacing)
@@ -68,7 +68,7 @@ struct TodayCoordinatorTests {
     var expected = TrainingProfile.mock
     expected.goal = .fitnessRacing
     #expect(saved.value == expected)
-    #expect(coordinator.path == [.profile(profile)])
+    #expect(coordinator.path == [.profile(.root(profile))])
     #expect(profile.state == .loaded(.mock, expected))
   }
 
@@ -76,12 +76,12 @@ struct TodayCoordinatorTests {
     let saved = LockIsolated<TrainingProfile?>(nil)
     let (coordinator, profile) = try await openProfile { saved.setValue($0) }
     profile.rowTapped(.goal)
-    let goal = try #require(coordinator.path.last?.goal)
+    let goal = try #require(coordinator.path.last?.profile?.goal)
     goal.goalTapped(.fitnessRacing)
     await goal.continueButtonTapped()
 
     profile.rowTapped(.returnMode)
-    let startingPoint = try #require(coordinator.path.last?.startingPoint)
+    let startingPoint = try #require(coordinator.path.last?.profile?.startingPoint)
     startingPoint.returningToggled(false)
     await startingPoint.continueButtonTapped()
 
@@ -92,12 +92,12 @@ struct TodayCoordinatorTests {
   @Test func failedSaveStaysOnTheEditor() async throws {
     let (coordinator, profile) = try await openProfile { _ in throw DiskFull() }
     profile.rowTapped(.schedule)
-    let schedule = try #require(coordinator.path.last?.schedule)
+    let schedule = try #require(coordinator.path.last?.profile?.schedule)
 
     await schedule.continueButtonTapped()
 
     #expect(schedule.alert != nil)
-    #expect(coordinator.path.last?.schedule === schedule)
+    #expect(coordinator.path.last?.profile?.schedule === schedule)
     #expect(profile.state == .loaded(.mock, .mock))
   }
 
@@ -105,12 +105,12 @@ struct TodayCoordinatorTests {
   @Test func saveFinishingAfterBackLeavesProfileOpen() async throws {
     let (coordinator, profile) = try await openProfile()
     profile.rowTapped(.goal)
-    let goal = try #require(coordinator.path.last?.goal)
+    let goal = try #require(coordinator.path.last?.profile?.goal)
     coordinator.path.removeLast()
 
     await goal.continueButtonTapped()
 
-    #expect(coordinator.path == [.profile(profile)])
+    #expect(coordinator.path == [.profile(.root(profile))])
   }
 
   @Test func choosingAGymUpdatesTodayAndClosesTheSheet() async throws {
@@ -209,7 +209,7 @@ struct TodayCoordinatorTests {
       TodayCoordinator()
     }
     coordinator.root.profileButtonTapped()
-    let profile = try #require(coordinator.path.last?.profile)
+    let profile = try #require(coordinator.path.last?.profile?.root)
     await profile.task()
     return (coordinator, profile)
   }

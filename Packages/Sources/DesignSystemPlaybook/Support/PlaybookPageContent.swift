@@ -45,6 +45,7 @@ public struct PlaybookPageContent: View {
       case .categoryGlyph: CategoryGlyphPage()
       case .logo: LogoPage()
       case .tabBar: TabBarPage()
+      case .weekCalendar: WeekCalendarPage()
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

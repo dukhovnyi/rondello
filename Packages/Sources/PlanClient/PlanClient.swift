@@ -11,6 +11,12 @@ public struct PlanClient: Sendable {
   public var nextSession: @Sendable (_ profile: TrainingProfile, _ gym: Gym) async throws -> SessionPreview
   /// The most recent started session, finished or not.
   public var latestWorkout: @Sendable () async throws -> Workout?
+  /// Every started session, newest first.
+  public var workouts: @Sendable () async throws -> [Workout]
+  /// What the sessions on these dates (oldest first) will be if the user trains on each of them in this gym.
+  /// `nil` where the user would be advised to rest. Nothing is stored.
+  public var forecast:
+    @Sendable (_ profile: TrainingProfile, _ gym: Gym, _ dates: [Date]) async throws -> [SessionPreview?]
   /// Builds today's workout and stores it, or advises to rest (nothing is stored then).
   /// Throws `PlanClientError.alreadyStarted` on a second start in a day.
   public var startWorkout:
@@ -36,6 +42,8 @@ extension PlanClient: TestDependencyKey {
     return PlanClient(
       nextSession: { _, _ in .preview },
       latestWorkout: { latest.value },
+      workouts: { latest.value.map { [$0] } ?? [] },
+      forecast: { _, _, dates in dates.map { _ in .preview } },
       startWorkout: { _, gym, checkIn in
         if let reason = checkIn.restReason { return .restAdvised(reason) }
         var workout = Workout.preview

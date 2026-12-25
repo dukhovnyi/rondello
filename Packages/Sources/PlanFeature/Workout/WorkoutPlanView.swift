@@ -3,10 +3,11 @@ import Models
 import PlanClient
 import SwiftUI
 
-/// The whole workout: warm-up, blocks and cool-down, in order. A tap on a card shows how to do its exercises.
+/// The whole workout: warm-up, blocks and cool-down, in order.
+/// With `onPart`, a tap on a card shows how to do its exercises; without it, this is only a record of what was in it.
 struct WorkoutPlanView: View {
   let plan: WorkoutPlan
-  let onPart: (WorkoutPart) -> Void
+  var onPart: ((WorkoutPart) -> Void)?
 
   var body: some View {
     VStack(alignment: .leading, spacing: CGFloat.ds.spacing.m) {
@@ -18,27 +19,39 @@ struct WorkoutPlanView: View {
     }
   }
 
-  private func card(_ part: WorkoutPart) -> some View {
-    Button {
-      onPart(part)
-    } label: {
-      DSCard(cornerRadius: CGFloat.ds.radius.panel) {
-        VStack(alignment: .leading, spacing: CGFloat.ds.spacing.s) {
-          if case let .block(block) = part {
-            DSTag("\(block.category.title)", kind: .category(block.category.designCategory))
-          }
-          heading(part)
-          if let instructions = part.instructions { caption(instructions) }
-          items(part.items)
+  @ViewBuilder private func card(_ part: WorkoutPart) -> some View {
+    if let onPart {
+      Button {
+        onPart(part)
+      } label: {
+        content(part)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .accessibilityElement(children: .combine)
+      .accessibilityHint(Text("Shows how to do each exercise"))
+    } else {
+      content(part)
+        .accessibilityElement(children: .combine)
+    }
+  }
+
+  private func content(_ part: WorkoutPart) -> some View {
+    DSCard(cornerRadius: CGFloat.ds.radius.panel) {
+      VStack(alignment: .leading, spacing: CGFloat.ds.spacing.s) {
+        if case let .block(block) = part {
+          DSTag("\(block.category.title)", kind: .category(block.category.designCategory))
+        }
+        heading(part)
+        if let instructions = part.instructions { caption(instructions) }
+        items(part.items)
+        // Advice for doing the workout; a record does not need it.
+        if onPart != nil {
           ForEach(part.notes, id: \.self) { caption($0) }
         }
-        .multilineTextAlignment(.leading)
       }
-      .contentShape(Rectangle())
+      .multilineTextAlignment(.leading)
     }
-    .buttonStyle(.plain)
-    .accessibilityElement(children: .combine)
-    .accessibilityHint(Text("Shows how to do each exercise"))
   }
 
   private func heading(_ part: WorkoutPart) -> some View {
@@ -50,10 +63,12 @@ struct WorkoutPlanView: View {
       Text("\(part.minutes) min")
         .dsTextStyle(.bodyM)
         .foregroundStyle(Color.ds.text.secondary)
-      Image(systemName: "chevron.right")
-        .font(.system(size: 13, weight: .semibold))
-        .foregroundStyle(Color.ds.text.tertiary)
-        .accessibilityHidden(true)
+      if onPart != nil {
+        Image(systemName: "chevron.right")
+          .font(.system(size: 13, weight: .semibold))
+          .foregroundStyle(Color.ds.text.tertiary)
+          .accessibilityHidden(true)
+      }
     }
   }
 

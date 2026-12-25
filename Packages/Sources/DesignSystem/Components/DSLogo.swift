@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Figma `Logo`: red ring mark, "RONDA" wordmark, and lockups.
+/// Figma `Logo`: red ring mark, "RONDELLO" wordmark, and lockups.
 public struct DSLogo: View {
   public enum Variant: String, CaseIterable, Sendable {
     case mark
@@ -21,7 +21,7 @@ public struct DSLogo: View {
   public var body: some View {
     content
       .accessibilityElement()
-      .accessibilityLabel(Text(verbatim: "RONDA"))
+      .accessibilityLabel(Text(verbatim: "Rondello"))
       .accessibilityAddTraits(.isImage)
   }
 
@@ -46,9 +46,9 @@ public struct DSLogo: View {
     }
   }
 
-  /// "RONDA" set solid (line height = font size, as in Figma).
+  /// "RONDELLO" set solid (line height = font size, as in Figma).
   private func wordmark(size: CGFloat) -> some View {
-    Text(verbatim: "RONDA")
+    Text(verbatim: "RONDELLO")
       .font(.system(size: size, weight: .black))
       .tracking(-size * 0.02)
       .foregroundStyle(Color.ds.logo.wordmark)

@@ -45,7 +45,7 @@ public struct DSHeroCard: View {
 
 #Preview("Hero card") {
   DSHeroCard(
-    eyebrow: "Welcome to RONDA",
+    eyebrow: "Welcome to Rondello",
     title: "Where do you train?",
     message: "Your plan is built from the equipment you actually have. Adding a gym takes about 2 minutes."
   )

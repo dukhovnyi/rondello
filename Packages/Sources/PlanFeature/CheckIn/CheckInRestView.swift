@@ -42,7 +42,7 @@ struct CheckInRestView: View {
     case .warningSign:
       """
       Don't train with chest pain, dizziness or fever. If chest pain is strong or doesn't pass, call \
-      emergency services. RONDA can't tell what causes it; a doctor can.
+      emergency services. Rondello can't tell what causes it; a doctor can.
       """
     case .headache:
       "Rest, or take an easy walk outside. A walk counts as today's session. If the headache is sudden or strong, talk to a doctor."

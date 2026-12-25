@@ -27,6 +27,13 @@ extension PlanClient: DependencyKey {
       latestWorkout: {
         try await database.read { try history(in: $0, limit: 5).first }
       },
+      workouts: {
+        try await database.read { try history(in: $0, limit: nil) }
+      },
+      forecast: { profile, gym, dates in
+        let history = try await database.read { try history(in: $0) }
+        return try engine().forecast(profile: profile, equipment: gym.equipment, history: history, dates: dates)
+      },
       startWorkout: { profile, gym, checkIn in
         @Dependency(\.date.now) var now
         @Dependency(\.calendar) var calendar
@@ -121,9 +128,10 @@ extension PlanClient: DependencyKey {
 
 private let bundledEngine = Result { WorkoutEngine(content: try ExerciseLibrary.bundled()) }
 
-/// Newest first. Enough for the queue, variety and return mode.
-private func history(in db: Database, limit: Int = 200) throws -> [Workout] {
-  try notDeleted.limit(limit).fetchAll(db).compactMap { record in
+/// Newest first. The default limit is enough for the queue, variety and return mode.
+private func history(in db: Database, limit: Int? = 200) throws -> [Workout] {
+  let request = limit.map { notDeleted.limit($0) } ?? notDeleted
+  return try request.fetchAll(db).compactMap { record in
     do {
       return try record.workout()
     } catch {

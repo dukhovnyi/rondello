@@ -9,7 +9,7 @@ public enum PlaybookPalette: String, CaseIterable, Identifiable, Sendable {
 
   public var title: String {
     switch self {
-    case .ronda: "RONDA"
+    case .ronda: "Rondello"
     case .ocean: "Ocean"
     }
   }

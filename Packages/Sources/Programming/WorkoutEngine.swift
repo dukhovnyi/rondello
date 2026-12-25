@@ -20,16 +20,31 @@ public struct WorkoutEngine: Sendable {
     let request = WorkoutRequest(
       profile: profile, equipment: equipment, checkIn: .good, history: history, now: now, seed: 0
     )
-    let draft = SessionPlanner(content: content).draft(for: request)
-    return SessionPreview(
-      title: draft.title,
-      mode: draft.mode,
-      warmUpMinutes: draft.warmUpMinutes,
-      blocks: draft.blocks.map {
-        SessionPreview.Block(name: $0.template.name, category: $0.template.category, minutes: $0.minutes)
-      },
-      coolDownMinutes: draft.coolDownMinutes
-    )
+    return SessionPlanner(content: content).draft(for: request).preview
+  }
+
+  /// What the sessions on these dates will be if the user trains on every one of them.
+  /// `nil` where the user would be advised to rest.
+  /// - Parameter dates: Oldest first, none before the last session of `history`.
+  public func forecast(
+    profile: TrainingProfile,
+    equipment: Set<Equipment>,
+    history: [Workout],
+    dates: [Date]
+  ) -> [SessionPreview?] {
+    let planner = SessionPlanner(content: content)
+    var history = history
+    return dates.map { date in
+      let draft = planner.draft(
+        for: WorkoutRequest(
+          profile: profile, equipment: equipment, checkIn: .good, history: history, now: date, seed: 0
+        )
+      )
+      if draft.returning?.reachedWeeklyLimit == true { return nil }
+      // The queue, the choice of templates and return mode look only at what was done before.
+      history.append(draft.workoutWithoutExercises(at: date, contentVersion: content.contentVersion))
+      return draft.preview
+    }
   }
 
   /// - Parameter onInvalid: Called with the problems when a built workout failed the check. That is a bug

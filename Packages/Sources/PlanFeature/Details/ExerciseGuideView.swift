@@ -25,7 +25,7 @@ struct ExerciseGuideView: View {
         if let easier = guide.info.guide.easier {
           section("Make it easier") { text(easier) }
         }
-        DSBanner(message: "Stop if you feel sharp pain. RONDA gives training guidance, not medical advice.")
+        DSBanner(message: "Stop if you feel sharp pain. Rondello gives training guidance, not medical advice.")
       }
       .padding(.horizontal, CGFloat.ds.spacing.margin)
       .padding(.vertical, CGFloat.ds.spacing.m)

@@ -12,7 +12,7 @@ struct TodayNoGymView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: CGFloat.ds.spacing.step) {
       DSHeroCard(
-        eyebrow: "Welcome to RONDA",
+        eyebrow: "Welcome to Rondello",
         title: "Where do you train?",
         message: "Your plan is built from the equipment you actually have. Adding a gym takes about 2 minutes."
       )

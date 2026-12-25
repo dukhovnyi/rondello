@@ -101,7 +101,7 @@ public final class TodayModel: HashableObject {
     do {
       plannedGymID = try await userClient.fetchUser()?.homeGymID
       trainingProfile = try await userClient.fetchTrainingProfile()
-      gym = try await defaultGym()
+      gym = try await gymClient.defaultGym(planned: plannedGymID)
       if let gym { nextSession = try await planClient.nextSession(trainingProfile, gym) }
       let latest = try await planClient.latestWorkout()
       isLoaded = true
@@ -274,15 +274,5 @@ public final class TodayModel: HashableObject {
         loadFailed = true
       }
     }
-  }
-
-  /// Where the user trained last, then the gym the plan is built for, then any gym.
-  ///
-  /// Training somewhere else goes through "Train here today", so the last choice is the last workout's gym.
-  private func defaultGym() async throws -> Gym? {
-    for id in [try await gymClient.lastChosenGymID(), plannedGymID].compactMap({ $0 }) {
-      if let gym = try await gymClient.fetchGym(id) { return gym }
-    }
-    return try await gymClient.fetchGyms().first
   }
 }

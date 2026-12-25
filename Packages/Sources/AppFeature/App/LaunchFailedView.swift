@@ -8,7 +8,7 @@ struct LaunchFailedView: View {
     VStack(spacing: CGFloat.ds.spacing.xl) {
       DSBanner(
         "Couldn't open your data",
-        message: "Your data is safe. Try again, and if this keeps happening, restart RONDA.",
+        message: "Your data is safe. Try again, and if this keeps happening, restart Rondello.",
         kind: .warning,
         systemImage: "exclamationmark.triangle"
       )

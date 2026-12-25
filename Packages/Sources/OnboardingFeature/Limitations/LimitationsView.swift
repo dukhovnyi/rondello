@@ -60,7 +60,7 @@ public struct LimitationsView: View {
       )
 
       Label {
-        Text("RONDA is not a medical device. If you have pain or a medical condition, check with a professional before training.")
+        Text("Rondello is not a medical device. If you have pain or a medical condition, check with a professional before training.")
       } icon: {
         Image(systemName: "exclamationmark.triangle")
       }

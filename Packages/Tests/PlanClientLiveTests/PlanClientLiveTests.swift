@@ -66,6 +66,16 @@ struct PlanClientLiveTests {
     #expect(next.plan?.position?.index == 1)
   }
 
+  @Test func workoutsAreNewestFirstAndForecastFollowsThem() async throws {
+    #expect(try await client.workouts().isEmpty)
+    let first = try await start()
+    let tomorrow = noon.addingTimeInterval(86_400)
+    let forecast = try await client.forecast(profile, .mock(), [tomorrow])
+    let second = try await at(tomorrow) { try await start() }
+    #expect(try await client.workouts() == [second, first])
+    #expect(forecast.map { $0?.title } == [second.plan?.title])
+  }
+
   @Test func walkUsesTheDaysStart() async throws {
     let walk = try await client.startRecoveryWalk(CheckIn(feeling: .okay, symptoms: [.headache]))
     #expect(walk.activity == .recoveryWalk(minutes: 20))
