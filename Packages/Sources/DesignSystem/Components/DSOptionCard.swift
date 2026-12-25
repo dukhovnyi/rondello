@@ -6,6 +6,7 @@ public struct DSOptionCard<Swatch: View>: View {
   private let title: LocalizedStringKey
   private let detail: LocalizedStringKey
   private let isSelected: Bool
+  private let swatchSize: CGFloat
   private let swatch: Swatch
   private let action: () -> Void
 
@@ -13,12 +14,14 @@ public struct DSOptionCard<Swatch: View>: View {
     _ title: LocalizedStringKey,
     detail: LocalizedStringKey,
     isSelected: Bool,
+    swatchSize: CGFloat = 42,
     @ViewBuilder swatch: () -> Swatch,
     action: @escaping () -> Void
   ) {
     self.title = title
     self.detail = detail
     self.isSelected = isSelected
+    self.swatchSize = swatchSize
     self.swatch = swatch()
     self.action = action
   }
@@ -28,7 +31,7 @@ public struct DSOptionCard<Swatch: View>: View {
       DSCard(isSelected: isSelected) {
         HStack(spacing: CGFloat.ds.spacing.l) {
           swatch
-            .frame(width: 42, height: 42)
+            .frame(width: swatchSize, height: swatchSize)
             .accessibilityHidden(true)
           VStack(alignment: .leading, spacing: 2) {
             Text(title)

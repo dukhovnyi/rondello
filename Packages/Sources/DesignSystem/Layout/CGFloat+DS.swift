@@ -21,6 +21,14 @@ public extension CGFloat {
       public static let button: CGFloat = 4
       public static let control: CGFloat = 4
       public static let card: CGFloat = 6
+      /// Grouped content on Today (Figma `Setup steps`, `Baseline card`).
+      public static let panel: CGFloat = 16
+      /// Sunken square behind an icon in `DSIconRow`.
+      public static let iconTile: CGFloat = 10
+      /// Sunken square behind a glyph in `DSGlyphItem`.
+      public static let glyphTile: CGFloat = 12
+      /// `DSHeroCard`, `DSFeaturedCard`.
+      public static let hero: CGFloat = 20
       public static let field: CGFloat = 6
       public static let banner: CGFloat = 6
     }

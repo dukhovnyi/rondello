@@ -18,6 +18,24 @@ struct GymTests {
     #expect(equipment.isSuperset(of: [.sledPush, .sledPull, .skiErg, .wallBall, .rower]))
   }
 
+  @Test func everyOfferedTypeStartsWithEquipment() {
+    #expect(GymTemplate.choices.count == 6)
+    for template in GymTemplate.choices {
+      #expect(!template.equipment.isEmpty, "\(template) is empty")
+    }
+  }
+
+  @Test func onlyRetiredTemplatesAreNotOffered() {
+    #expect(Set(GymTemplate.allCases).subtracting(GymTemplate.choices) == [.hotelOrHome, .empty])
+  }
+
+  /// Stored in the database: a changed value would turn saved gyms into `.empty`.
+  @Test func templateRawValuesAreStable() {
+    #expect(GymTemplate.allCases.map(\.rawValue) == [
+      "functionalBox", "raceReady", "commercialGym", "hotel", "home", "outdoors", "hotelOrHome", "empty",
+    ])
+  }
+
   @Test func emptyTemplateHasNothing() {
     #expect(GymTemplate.empty.equipment.isEmpty)
   }

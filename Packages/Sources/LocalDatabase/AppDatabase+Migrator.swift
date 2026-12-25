@@ -79,12 +79,23 @@ extension AppDatabase {
         t.primaryKey(["gymID", "equipment"])
       }
     }
+
+    migrator.registerMigration(Migration.v3_gymChoice) { db in
+      // When the user last chose to train at each gym. Kept outside `gym`, so choosing a gym
+      // is not an edit of it. Device-local, never synced.
+      try db.create(table: Table.gymChoice) { t in
+        t.primaryKey("gymID", .text)
+          .references(Table.gym, onDelete: .cascade)
+        t.column("chosenAt", .datetime).notNull()
+      }
+    }
     return migrator
   }
 
   public enum Migration {
     public static let v1_user = "v1_user"
     public static let v2_trainingProfileAndGyms = "v2_trainingProfileAndGyms"
+    public static let v3_gymChoice = "v3_gymChoice"
   }
 
   public enum Table {
@@ -94,5 +105,6 @@ extension AppDatabase {
     public static let trainingProfile = "trainingProfile"
     public static let gym = "gym"
     public static let gymEquipment = "gymEquipment"
+    public static let gymChoice = "gymChoice"
   }
 }

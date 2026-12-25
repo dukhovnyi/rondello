@@ -27,7 +27,8 @@ struct MainTabView: View {
   @ViewBuilder private func root(of tab: MainTab) -> some View {
     switch tab {
     case .today: TodayCoordinatorView(coordinator: coordinator.today)
-    case .plan, .progress, .gyms: TabPlaceholderView(title: tab.title)
+    case .gyms: GymsCoordinatorView(coordinator: coordinator.gyms)
+    case .plan, .progress: TabPlaceholderView(title: tab.title)
     }
   }
 }

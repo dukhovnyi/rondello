@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Equipment/Rower">
+<path id="Vector" d="M5 34H43" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#141414"/>
+<path id="Vector_2" d="M44 24C44 27.866 40.866 31 37 31C33.134 31 30 27.866 30 24C30 20.134 33.134 17 37 17C40.866 17 44 20.134 44 24Z" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#141414"/>
+<path id="Vector_3" d="M30 24H16" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#141414"/>
+<path id="Vector_4" d="M12.5 29H18.5C19.3284 29 20 29.6716 20 30.5V32.5C20 33.3284 19.3284 34 18.5 34H12.5C11.6716 34 11 33.3284 11 32.5V30.5C11 29.6716 11.6716 29 12.5 29Z" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#141414"/>
+<path id="Vector_5" d="M9 34V39M41 34V39" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#141414"/>
+</g>
+</svg>

@@ -44,6 +44,33 @@ extension GymClient: DependencyKey {
           }
           return saved
         }
+      },
+      deleteGym: { id in
+        @Dependency(\.date.now) var now
+        try await database.write { [now] db in
+          guard var record = try GymRecord.fetchOne(db, key: id.rawValue.databaseText), record.deletedAt == nil
+          else { return }
+          record.deletedAt = now
+          record.updatedAt = now
+          record.syncState = .pending
+          try record.update(db)
+        }
+      },
+      chooseGym: { id in
+        @Dependency(\.date.now) var now
+        try await database.write { [now] db in
+          try GymChoiceRecord(gymID: id.rawValue, chosenAt: now).upsert(db)
+        }
+      },
+      lastChosenGymID: {
+        try await database.read { db in
+          let choices = try GymChoiceRecord.order(GymChoiceRecord.Columns.chosenAt.desc).fetchAll(db)
+          return try choices.first { choice in
+            guard let gym = try GymRecord.fetchOne(db, key: choice.gymID.databaseText) else { return false }
+            return gym.deletedAt == nil
+          }
+          .map { Gym.ID($0.gymID) }
+        }
       }
     )
   }

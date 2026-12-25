@@ -7,15 +7,21 @@ import SwiftUINavigation
 public final class MainTabCoordinator: HashableObject {
   public private(set) var selectedTab: MainTab
   public let today: TodayCoordinator
+  public let gyms: GymsCoordinator
 
   public init(selectedTab: MainTab = .today) {
     self.selectedTab = selectedTab
     self.today = TodayCoordinator()
+    self.gyms = GymsCoordinator()
   }
 
-  /// Pushed screens (Profile) take the whole screen, as in Figma.
+  /// Pushed screens (Profile, Edit gym) take the whole screen, as in Figma.
   public var isTabBarVisible: Bool {
-    selectedTab != .today || today.path.isEmpty
+    switch selectedTab {
+    case .today: today.path.isEmpty
+    case .gyms: gyms.path.isEmpty
+    case .plan, .progress: true
+    }
   }
 
   public func tabTapped(_ tab: MainTab) {

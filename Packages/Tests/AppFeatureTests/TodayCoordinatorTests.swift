@@ -2,6 +2,8 @@ import AppFeature
 import CasePaths
 import Dependencies
 import DependenciesTestSupport
+import Foundation
+import GymClient
 import LoggerClient
 import Models
 import OnboardingFeature
@@ -20,7 +22,7 @@ struct TodayCoordinatorTests {
       TodayCoordinator()
     }
 
-    coordinator.profileButtonTapped()
+    coordinator.root.profileButtonTapped()
 
     let profile = try #require(coordinator.path.last?.profile)
     await profile.task()
@@ -29,8 +31,8 @@ struct TodayCoordinatorTests {
 
   @Test func doubleTapPushesProfileOnce() {
     let coordinator = TodayCoordinator()
-    coordinator.profileButtonTapped()
-    coordinator.profileButtonTapped()
+    coordinator.root.profileButtonTapped()
+    coordinator.root.profileButtonTapped()
     #expect(coordinator.path.count == 1)
   }
 
@@ -109,6 +111,90 @@ struct TodayCoordinatorTests {
     #expect(coordinator.path == [.profile(profile)])
   }
 
+  @Test func choosingAGymUpdatesTodayAndClosesTheSheet() async throws {
+    let hotel = Gym.mock(id: UUID(2), name: "Hotel")
+    let coordinator = withDependencies {
+      $0.gymClient.fetchGyms = { [.mock(), hotel] }
+      $0.gymClient.chooseGym = { _ in }
+    } operation: {
+      TodayCoordinator()
+    }
+    coordinator.root.gymChosen(.mock())
+    coordinator.root.gymButtonTapped()
+    let sheet = try #require(coordinator.chooseGym)
+    await sheet.task()
+
+    sheet.gymTapped(hotel.id)
+    await sheet.trainHereButtonTapped()
+
+    #expect(coordinator.root.gym == hotel)
+    #expect(coordinator.chooseGym == nil)
+  }
+
+  @Test func cancelClosesTheSheetWithoutChangingTheGym() throws {
+    let coordinator = TodayCoordinator()
+    coordinator.root.gymChosen(.mock())
+    coordinator.root.gymButtonTapped()
+    let sheet = try #require(coordinator.chooseGym)
+    #expect(sheet.selectedID == Gym.mock().id)
+
+    sheet.cancelButtonTapped()
+
+    #expect(coordinator.chooseGym == nil)
+    #expect(coordinator.root.gym == .mock())
+  }
+
+  @Test func addingTheFirstGymOpensItsChecklistThenReturnsToToday() async throws {
+    let home = LockIsolated<Gym.ID?>(nil)
+    let coordinator = withDependencies {
+      $0.uuid = .incrementing
+      $0.date.now = .mockNow
+      $0.gymClient.saveGym = { $0 }
+      $0.userClient.fetchUser = { .mock }
+      $0.userClient.updateUser = { user in
+        home.setValue(user.homeGymID)
+        return user
+      }
+    } operation: {
+      TodayCoordinator()
+    }
+    coordinator.root.addGymButtonTapped()
+    coordinator.root.gymButtonTapped()
+    #expect(coordinator.path.count == 1)
+    let addGym = try #require(coordinator.path.last?.addGym)
+    #expect(addGym.onSetUpLater == nil)
+
+    await addGym.continueButtonTapped()
+    let equipment = try #require(coordinator.path.last?.equipment)
+    #expect(home.value == equipment.gym.id)
+    // Leaving the checklist now would still keep the gym.
+    #expect(coordinator.root.gym == equipment.gym)
+
+    await equipment.saveButtonTapped()
+    #expect(coordinator.path.isEmpty)
+    #expect(coordinator.root.gym?.id == equipment.gym.id)
+  }
+
+  @Test func savingBaselineTestsReturnsToTodayWithThem() async throws {
+    let saved = LockIsolated<TrainingProfile?>(nil)
+    let coordinator = withDependencies {
+      $0.userClient.saveTrainingProfile = { saved.setValue($0) }
+    } operation: {
+      TodayCoordinator()
+    }
+    coordinator.root.baselineTestsButtonTapped()
+    coordinator.root.baselineTestsButtonTapped()
+    #expect(coordinator.path.count == 1)
+    let baseline = try #require(coordinator.path.last?.baselineTests)
+    baseline.pushUpsText = "20"
+
+    await baseline.buildButtonTapped()
+
+    #expect(saved.value?.baseline.pushUps == 20)
+    #expect(coordinator.root.trainingProfile.baseline.pushUps == 20)
+    #expect(coordinator.path.isEmpty)
+  }
+
   private func openProfile(
     save: @escaping @Sendable (TrainingProfile) async throws -> Void = { _ in }
   ) async throws -> (TodayCoordinator, ProfileModel) {
@@ -120,7 +206,7 @@ struct TodayCoordinatorTests {
     } operation: {
       TodayCoordinator()
     }
-    coordinator.profileButtonTapped()
+    coordinator.root.profileButtonTapped()
     let profile = try #require(coordinator.path.last?.profile)
     await profile.task()
     return (coordinator, profile)

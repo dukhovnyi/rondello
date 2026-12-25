@@ -12,12 +12,13 @@ struct MigrationTests {
         try [
           AppDatabase.Table.userProfile, AppDatabase.Table.onboardingProgress, AppDatabase.Table.appUsage,
           AppDatabase.Table.trainingProfile, AppDatabase.Table.gym, AppDatabase.Table.gymEquipment,
+          AppDatabase.Table.gymChoice,
         ]
           .map { try db.tableExists($0) }
       )
     }
     #expect(migrated)
-    #expect(tables == [true, true, true, true, true, true])
+    #expect(tables == Array(repeating: true, count: 7))
   }
 
   @Test func syncedTablesCarrySyncColumns() throws {
@@ -52,6 +53,31 @@ struct MigrationTests {
       ]
     }
     #expect(rows == ["Alex", #"["goal"]"#, "3"])
+  }
+
+  @Test func v3KeepsEveryV2Row() throws {
+    let writer = try DatabaseQueue()
+    try AppDatabase.migrator.migrate(writer, upTo: AppDatabase.Migration.v2_trainingProfileAndGyms)
+    try writer.write { db in
+      try db.execute(sql: """
+        INSERT INTO userProfile (id, unitSystem, homeGymID, createdAt, updatedAt) VALUES ('u1', 'metric', 'g1', 0, 0);
+        INSERT INTO trainingProfile (userID, goal, daysPerWeek, sessionMinutes, updatedAt) VALUES ('u1', 'hybrid', 3, 60, 0);
+        INSERT INTO gym (id, name, template, createdAt, updatedAt) VALUES ('g1', 'Box', 'raceReady', 0, 0);
+        INSERT INTO gymEquipment (gymID, equipment) VALUES ('g1', 'rower');
+        """)
+    }
+
+    try AppDatabase.migrator.migrate(writer)
+
+    let rows = try writer.read { db in
+      try [
+        String.fetchOne(db, sql: "SELECT homeGymID FROM userProfile"),
+        String.fetchOne(db, sql: "SELECT goal FROM trainingProfile"),
+        String.fetchOne(db, sql: "SELECT name FROM gym"),
+        String.fetchOne(db, sql: "SELECT equipment FROM gymEquipment"),
+      ]
+    }
+    #expect(rows == ["g1", "hybrid", "Box", "rower"])
   }
 
   @Test func deletingGymDeletesItsEquipment() throws {

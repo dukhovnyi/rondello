@@ -4,56 +4,36 @@ import Models
 import SwiftUI
 import SwiftUINavigation
 
+/// Figma `07 Equipment checklist` and `19b New gym · Equipment`.
 public struct EquipmentChecklistView: View {
   @Bindable var model: EquipmentChecklistModel
+  private let mode: GymSetupMode
 
-  public init(model: EquipmentChecklistModel) {
+  public init(model: EquipmentChecklistModel, mode: GymSetupMode = .firstGym) {
     self.model = model
+    self.mode = mode
   }
 
   public var body: some View {
     DSStepScreen(
+      eyebrow: mode == .newGym ? "Step 2 of 2" : nil,
       title: "What's in \(model.gym.name)?",
-      subtitle: "Ticked from your template. Untick what your gym doesn't have, or carry on and fix it later.",
+      subtitle: mode == .firstGym ? model.gym.template.checklistHint : nil,
       titleStyle: .display3,
       subtitleStyle: .bodyS,
-      spacing: 10
+      spacing: CGFloat.ds.spacing.m
     ) {
-      filters
-      VStack(alignment: .leading, spacing: 0) {
-        ForEach(model.visibleGroups, id: \.self) { group in
-          DSSectionLabel(group.title)
-            .padding(.top, 14)
-            .padding(.bottom, 2)
-          ForEach(Equipment.inGroup(group), id: \.self) { item in
-            row(item)
-          }
-        }
-      }
+      EquipmentPicker(model: model)
     } footer: {
-      DSButton("Looks right · \(model.selectedCount) items") { Task { await model.saveButtonTapped() } }
-        .disabled(model.isSaving)
+      VStack(spacing: 6) {
+        Text(model.selectedCount == 1 ? "1 item selected" : "\(model.selectedCount) items selected")
+          .dsTextStyle(.bodyS)
+          .foregroundStyle(Color.ds.text.secondary)
+        DSButton(mode == .newGym ? "Save gym" : "Continue") { Task { await model.saveButtonTapped() } }
+          .disabled(model.isSaving)
+      }
     }
     .alert($model.alert) { action in await model.alertButtonTapped(action) }
-  }
-
-  private var filters: some View {
-    ScrollView(.horizontal, showsIndicators: false) {
-      HStack(spacing: CGFloat.ds.spacing.s) {
-        DSChip("All", isSelected: model.filter == nil) { model.filterTapped(nil) }
-        ForEach(EquipmentGroup.allCases, id: \.self) { group in
-          DSChip(group.filterTitle, isSelected: model.filter == group) { model.filterTapped(group) }
-        }
-      }
-    }
-    .scrollClipDisabled()
-  }
-
-  private func row(_ item: Equipment) -> some View {
-    let isOn = model.isSelected(item)
-    return DSEquipmentRow(item.title, detail: isOn ? nil : "Not available", isOn: isOn) {
-      model.equipmentToggled(item)
-    }
   }
 }
 

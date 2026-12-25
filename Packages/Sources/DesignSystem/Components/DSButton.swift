@@ -31,8 +31,9 @@ public struct DSButton: View {
     Button(action: action) {
       HStack(spacing: CGFloat.ds.spacing.s) {
         Text(title)
+        // Large buttons keep the title on the left, with or without an icon (Figma `Button`).
+        if size == .large { Spacer(minLength: 0) }
         if let trailingSystemImage {
-          if size == .large { Spacer(minLength: 0) }
           Image(systemName: trailingSystemImage)
             .font(.system(size: size == .large ? 16 : 13, weight: .semibold))
             .textCase(nil)

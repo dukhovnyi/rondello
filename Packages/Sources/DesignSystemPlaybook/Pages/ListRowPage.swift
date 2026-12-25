@@ -13,6 +13,11 @@ struct ListRowPage: View {
           }
         }
       }
+      PlaybookSection("Destructive") {
+        DSCard(padding: 0) {
+          DSListRow(destructive: "Delete gym", showsDivider: false) {}
+        }
+      }
       PlaybookSection("Read-only") {
         DSCard(padding: 0) {
           DSListRow("Goal", value: "Hybrid", showsDivider: false)

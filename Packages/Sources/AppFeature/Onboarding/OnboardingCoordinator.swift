@@ -14,6 +14,7 @@ import UserClient
 ///
 /// Every step writes its answer before moving on, and the step is marked done, so an interrupted
 /// onboarding resumes at the first unfinished step with every earlier answer filled in.
+/// "Set up later" on the gym step finishes onboarding right away; Today picks up the rest.
 /// Lives in `AppFeature` because it composes screens from `OnboardingFeature` and `GymsFeature`.
 @Observable
 public final class OnboardingCoordinator: HashableObject {
@@ -115,6 +116,8 @@ public final class OnboardingCoordinator: HashableObject {
     case .gym:
       let model = withDependencies(from: self) { AddGymModel(gym: gym) }
       model.onContinue = { [weak self] in await self?.gymCreated($0) }
+      // Baseline tests are skipped too: Today asks for the gym first, then offers the tests.
+      model.onSetUpLater = { [weak self] in await self?.finish() }
       return .addGym(model)
     case .equipment:
       // The checklist needs a gym; without one the user is sent back to create it.

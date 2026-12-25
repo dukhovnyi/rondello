@@ -4,9 +4,11 @@ import SwiftUINavigation
 
 public struct BaselineTestsView: View {
   @Bindable var model: BaselineTestsModel
+  private let mode: StepMode
 
-  public init(model: BaselineTestsModel) {
+  public init(model: BaselineTestsModel, mode: StepMode = .onboarding) {
     self.model = model
+    self.mode = mode
   }
 
   public var body: some View {
@@ -55,20 +57,30 @@ public struct BaselineTestsView: View {
         )
       }
     } footer: {
-      DSButton("Build my first week") { Task { await model.buildButtonTapped() } }
-        .disabled(!model.canBuild)
-      Button {
-        Task { await model.testInFirstSessionButtonTapped() }
-      } label: {
-        Text("Test in my first session instead")
-          .dsTextStyle(.bodyMSemibold)
-          .foregroundStyle(Color.ds.text.secondary)
-          .frame(maxWidth: .infinity, minHeight: CGFloat.ds.size.hitTarget)
-          .contentShape(Rectangle())
+      switch mode {
+      case .onboarding:
+        DSButton("Build my first week") { Task { await model.buildButtonTapped() } }
+          .disabled(!model.canBuild)
+        testLaterButton
+      case .editing:
+        StepSubmitButton(mode: mode) { await model.buildButtonTapped() }
+          .disabled(!model.canBuild)
       }
-      .buttonStyle(.plain)
     }
     .alert($model.alert) { action in await model.alertButtonTapped(action) }
+  }
+
+  private var testLaterButton: some View {
+    Button {
+      Task { await model.testInFirstSessionButtonTapped() }
+    } label: {
+      Text("Test in my first session instead")
+        .dsTextStyle(.bodyMSemibold)
+        .foregroundStyle(Color.ds.text.secondary)
+        .frame(maxWidth: .infinity, minHeight: CGFloat.ds.size.hitTarget)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
   }
 }
 

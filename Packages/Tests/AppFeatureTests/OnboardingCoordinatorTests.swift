@@ -155,6 +155,24 @@ struct OnboardingCoordinatorTests {
     #expect(coordinator.profile.baseline == .notTested)
   }
 
+  @Test func setUpLaterFinishesOnboardingWithoutAGym() async throws {
+    let finished = LockIsolated(false)
+    let progress = OnboardingProgress(completedSteps: [.goal, .startingPoint, .schedule, .limitations])
+    // Nothing else is overridden: saving a gym or marking its step done fails the test.
+    let coordinator = withDependencies {
+      $0.userClient.completeOnboarding = { OnboardingProgress(completedAt: .mockNow) }
+    } operation: {
+      OnboardingCoordinator(user: .mock, progress: progress, profile: .mock, gym: nil)
+    }
+    coordinator.onFinished = { finished.setValue(true) }
+
+    let addGym = try #require(coordinator.path.last?.addGym)
+    await addGym.setUpLaterButtonTapped()
+
+    #expect(finished.value)
+    #expect(coordinator.gym == nil)
+  }
+
   @Test func finishFailureShowsAlertAndRetrySucceeds() async throws {
     let attempts = LockIsolated(0)
     let finished = LockIsolated(false)

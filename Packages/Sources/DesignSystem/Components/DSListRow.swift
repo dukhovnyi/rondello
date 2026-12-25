@@ -5,6 +5,7 @@ import SwiftUI
 public struct DSListRow: View {
   private let title: LocalizedStringKey
   private let value: String
+  private let isDestructive: Bool
   private let showsDivider: Bool
   private let action: (() -> Void)?
 
@@ -16,6 +17,16 @@ public struct DSListRow: View {
   ) {
     self.title = title
     self.value = value
+    self.isDestructive = false
+    self.showsDivider = showsDivider
+    self.action = action
+  }
+
+  /// Figma `List Row`, trailing = `Destructive`: red title, no value and no chevron.
+  public init(destructive title: LocalizedStringKey, showsDivider: Bool = true, action: @escaping () -> Void) {
+    self.title = title
+    self.value = ""
+    self.isDestructive = true
     self.showsDivider = showsDivider
     self.action = action
   }
@@ -36,14 +47,14 @@ public struct DSListRow: View {
     HStack(spacing: 10) {
       HStack(alignment: .firstTextBaseline, spacing: 10) {
         Text(title)
-          .foregroundStyle(Color.ds.text.primary)
+          .foregroundStyle(isDestructive ? Color.ds.state.danger : Color.ds.text.primary)
         Spacer(minLength: 0)
         Text(verbatim: value)
           .foregroundStyle(Color.ds.text.secondary)
           .multilineTextAlignment(.trailing)
       }
       .dsTextStyle(.bodyM)
-      if action != nil {
+      if action != nil, !isDestructive {
         Image(systemName: "chevron.right")
           .font(.system(size: 13, weight: .semibold))
           .foregroundStyle(Color.ds.text.tertiary)

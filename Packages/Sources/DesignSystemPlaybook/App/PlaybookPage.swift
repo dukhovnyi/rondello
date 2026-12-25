@@ -3,15 +3,15 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
   // Foundations
   case colors, typography, layout
   // Actions
-  case button, iconButton
+  case button, iconButton, switcherPill
   // Selection
-  case chip, toggleSwitch, checkbox, radio
+  case chip, equipmentTile, toggleSwitch, checkbox, radio
   // Inputs
   case textField, progressHeader
   // Feedback
   case banner, tag
   // Content
-  case card, listRow, avatar, categoryGlyph, logo
+  case card, heroCard, featuredCard, checklistRow, listRow, iconRow, glyphItem, avatar, categoryGlyph, logo
   // Navigation
   case tabBar
 
@@ -20,11 +20,12 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
   public var group: PlaybookGroup {
     switch self {
     case .colors, .typography, .layout: .foundations
-    case .button, .iconButton: .actions
-    case .chip, .toggleSwitch, .checkbox, .radio: .selection
+    case .button, .iconButton, .switcherPill: .actions
+    case .chip, .equipmentTile, .toggleSwitch, .checkbox, .radio: .selection
     case .textField, .progressHeader: .inputs
     case .banner, .tag: .feedback
-    case .card, .listRow, .avatar, .categoryGlyph, .logo: .content
+    case .card, .heroCard, .featuredCard, .checklistRow, .listRow, .iconRow, .glyphItem, .avatar, .categoryGlyph, .logo:
+      .content
     case .tabBar: .navigation
     }
   }
@@ -36,7 +37,9 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .layout: "Spacing & Radii"
     case .button: "Button"
     case .iconButton: "Icon Button"
+    case .switcherPill: "Switcher Pill"
     case .chip: "Chip"
+    case .equipmentTile: "Equipment Tile"
     case .toggleSwitch: "Switch"
     case .checkbox: "Checkbox"
     case .radio: "Radio"
@@ -45,6 +48,11 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .banner: "Banner"
     case .tag: "Tag"
     case .card: "Card"
+    case .heroCard: "Hero Card"
+    case .featuredCard: "Featured Card"
+    case .iconRow: "Icon Row"
+    case .glyphItem: "Glyph Item"
+    case .checklistRow: "Checklist Row"
     case .listRow: "List Row"
     case .avatar: "Avatar"
     case .categoryGlyph: "Category Glyph"
@@ -61,7 +69,9 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .layout: "CGFloat.ds"
     case .button: "DSButton, .buttonStyle(.ds())"
     case .iconButton: "DSIconButton"
+    case .switcherPill: "DSSwitcherPill"
     case .chip: "DSChip"
+    case .equipmentTile: "DSEquipmentTile"
     case .toggleSwitch: ".toggleStyle(.dsSwitch)"
     case .checkbox: ".toggleStyle(.dsCheckbox)"
     case .radio: ".toggleStyle(.dsRadio)"
@@ -70,6 +80,11 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .banner: "DSBanner"
     case .tag: "DSTag"
     case .card: "DSCard"
+    case .heroCard: "DSHeroCard"
+    case .featuredCard: "DSFeaturedCard"
+    case .iconRow: "DSIconRow"
+    case .glyphItem: "DSGlyphItem"
+    case .checklistRow: "DSChecklistRow"
     case .listRow: "DSListRow"
     case .avatar: "DSAvatar"
     case .categoryGlyph: "DSCategoryGlyph"
@@ -85,7 +100,9 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .layout: "ruler"
     case .button: "rectangle.fill"
     case .iconButton: "plus.circle.fill"
+    case .switcherPill: "chevron.down.circle"
     case .chip: "capsule"
+    case .equipmentTile: "square.grid.3x3"
     case .toggleSwitch: "switch.2"
     case .checkbox: "checkmark.square"
     case .radio: "smallcircle.filled.circle"
@@ -94,6 +111,11 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .banner: "info.circle"
     case .tag: "tag"
     case .card: "rectangle.on.rectangle"
+    case .heroCard: "sparkles.rectangle.stack"
+    case .featuredCard: "star.square"
+    case .iconRow: "list.bullet"
+    case .glyphItem: "square.grid.2x2"
+    case .checklistRow: "checklist"
     case .listRow: "list.bullet.rectangle"
     case .avatar: "person.crop.circle"
     case .categoryGlyph: "circle.grid.cross"

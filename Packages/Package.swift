@@ -150,6 +150,8 @@ let package = Package(
       dependencies: [
         "GymClientLive",
         "TestSupport",
+        "LocalDatabase",
+        .product(name: "GRDB", package: "GRDB.swift"),
         .product(name: "DependenciesTestSupport", package: "swift-dependencies"),
         .product(name: "CustomDump", package: "swift-custom-dump"),
       ]
@@ -201,6 +203,30 @@ let package = Package(
       name: "GymsFeature",
       dependencies: [
         "Models",
+        "UserClient",
+        "GymClient",
+        "LoggerClient",
+        "DesignSystem",
+        .product(name: "SwiftUINavigation", package: "swift-navigation"),
+        .product(name: "IssueReporting", package: "swift-issue-reporting"),
+      ],
+      resources: [.process("Resources")],
+      swiftSettings: [.defaultIsolation(MainActor.self)]
+    ),
+    .testTarget(
+      name: "GymsFeatureTests",
+      dependencies: [
+        "GymsFeature",
+        "TestSupport",
+        .product(name: "DependenciesTestSupport", package: "swift-dependencies"),
+        .product(name: "CustomDump", package: "swift-custom-dump"),
+      ]
+    ),
+    .target(
+      name: "PlanFeature",
+      dependencies: [
+        "Models",
+        "UserClient",
         "GymClient",
         "LoggerClient",
         "DesignSystem",
@@ -210,9 +236,9 @@ let package = Package(
       swiftSettings: [.defaultIsolation(MainActor.self)]
     ),
     .testTarget(
-      name: "GymsFeatureTests",
+      name: "PlanFeatureTests",
       dependencies: [
-        "GymsFeature",
+        "PlanFeature",
         "TestSupport",
         .product(name: "DependenciesTestSupport", package: "swift-dependencies"),
         .product(name: "CustomDump", package: "swift-custom-dump"),
@@ -249,6 +275,7 @@ let package = Package(
         "LoggerClient",
         "OnboardingFeature",
         "GymsFeature",
+        "PlanFeature",
         "SettingsFeature",
         "DesignSystem",
         .product(name: "SwiftUINavigation", package: "swift-navigation"),

@@ -56,10 +56,10 @@ struct AddGymModelTests {
     model.onContinue = { reported.setValue($0) }
 
     model.name = "  Hotel gym "
-    model.templateTapped(.hotelOrHome)
+    model.templateTapped(.hotel)
     await model.continueButtonTapped()
 
-    let expected = Gym(id: Gym.ID(UUID(0)), name: "Hotel gym", template: .hotelOrHome, createdAt: .mockNow, updatedAt: .mockNow)
+    let expected = Gym(id: Gym.ID(UUID(0)), name: "Hotel gym", template: .hotel, createdAt: .mockNow, updatedAt: .mockNow)
     expectNoDifference(saved.value, expected)
     expectNoDifference(reported.value, expected)
   }
@@ -86,6 +86,22 @@ struct AddGymModelTests {
     #expect(saved.value?.equipment == existing.equipment)
   }
 
+  @Test func editingAGymOfARetiredTypeKeepsItsEquipment() async {
+    let existing = Gym.mock(template: .hotelOrHome)
+    let saved = LockIsolated<Gym?>(nil)
+    let model = withDependencies {
+      $0.gymClient.saveGym = { gym in
+        saved.setValue(gym)
+        return gym
+      }
+    } operation: {
+      AddGymModel(gym: existing)
+    }
+    model.onContinue = { _ in }
+    await model.continueButtonTapped()
+    expectNoDifference(saved.value, existing)
+  }
+
   @Test func editingWithNewTemplateResetsEquipment() async {
     let saved = LockIsolated<Gym?>(nil)
     let model = withDependencies {
@@ -98,10 +114,10 @@ struct AddGymModelTests {
     }
     model.onContinue = { _ in }
 
-    model.templateTapped(.empty)
+    model.templateTapped(.outdoors)
     await model.continueButtonTapped()
 
-    #expect(saved.value?.equipment == [])
+    #expect(saved.value?.equipment == GymTemplate.outdoors.equipment)
   }
 
   @Test func saveFailureShowsAlert() async {
@@ -139,6 +155,17 @@ struct AddGymModelTests {
     await model.alertButtonTapped(.retry)
 
     #expect(ids.value.count == 2)
+  }
+
+  @Test func setUpLaterLeavesWithoutSavingAGym() async {
+    // `saveGym` is not overridden: calling it fails the test.
+    let model = AddGymModel(gym: nil)
+    let left = LockIsolated(0)
+    model.onSetUpLater = { left.withValue { $0 += 1 } }
+    model.name = "Half typed"
+    await model.setUpLaterButtonTapped()
+    #expect(left.value == 1)
+    #expect(model.canContinue)
   }
 }
 

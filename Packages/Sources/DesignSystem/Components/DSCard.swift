@@ -12,22 +12,25 @@ public struct DSCard<Content: View>: View {
   private let style: Style
   private let isSelected: Bool
   private let padding: CGFloat
+  private let cornerRadius: CGFloat
   private let content: Content
 
   public init(
     style: Style = .surface,
     isSelected: Bool = false,
     padding: CGFloat = CGFloat.ds.spacing.l,
+    cornerRadius: CGFloat = CGFloat.ds.radius.card,
     @ViewBuilder content: () -> Content
   ) {
     self.style = style
     self.isSelected = isSelected
     self.padding = padding
+    self.cornerRadius = cornerRadius
     self.content = content()
   }
 
   public var body: some View {
-    let shape = RoundedRectangle(cornerRadius: CGFloat.ds.radius.card, style: .continuous)
+    let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
     content
       .padding(padding)
       .frame(maxWidth: .infinity, alignment: .leading)

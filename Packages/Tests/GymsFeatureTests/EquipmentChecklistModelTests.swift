@@ -3,10 +3,11 @@ import Dependencies
 import DependenciesTestSupport
 import Foundation
 import GymClient
-import GymsFeature
+@testable import GymsFeature
 import Models
 import TestSupport
 import Testing
+import UIKit
 
 @MainActor
 struct EquipmentChecklistModelTests {
@@ -17,6 +18,23 @@ struct EquipmentChecklistModelTests {
     #expect(model.selectedCount == 1)
     model.equipmentToggled(.rower)
     #expect(!model.isSelected(.rower))
+  }
+
+  @Test func selectAllTicksTheGroupThenClearsOnlyThatGroup() {
+    let model = EquipmentChecklistModel(gym: .mock(equipment: [.rower, .dumbbells]))
+    #expect(!model.isEverythingSelected(in: .engine))
+
+    model.selectAllTapped(in: .engine)
+    #expect(model.isEverythingSelected(in: .engine))
+    #expect(model.gym.equipment == Set(Equipment.inGroup(.engine)).union([.dumbbells]))
+
+    model.selectAllTapped(in: .engine)
+    #expect(model.gym.equipment == [.dumbbells])
+  }
+
+  @Test(arguments: Equipment.allCases)
+  func everyItemHasAGlyph(item: Equipment) {
+    #expect(UIImage(named: item.glyphName, in: GymsFeatureResources.bundle, with: nil) != nil)
   }
 
   @Test func filterShowsOneGroup() {
