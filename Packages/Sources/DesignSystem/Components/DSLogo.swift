@@ -59,12 +59,12 @@ public struct DSLogo: View {
 }
 
 /// The ring: one round.
-private struct DSLogoMark: View {
+struct DSLogoMark: View {
   let diameter: CGFloat
 
   var body: some View {
     Circle()
-      .strokeBorder(Color.ds.logo.mark, lineWidth: diameter * 0.23)
+      .strokeBorder(Color.ds.logo.mark, lineWidth: diameter * 0.19)
       .frame(width: diameter, height: diameter)
   }
 }

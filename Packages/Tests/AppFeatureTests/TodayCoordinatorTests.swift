@@ -1,4 +1,5 @@
 import AppFeature
+import AppIconClient
 import CasePaths
 import Dependencies
 import DependenciesTestSupport
@@ -14,7 +15,10 @@ import Testing
 import UserClient
 
 @MainActor
-@Suite(.dependencies { $0.planClient.nextSession = { _, _ in .mock } })
+@Suite(.dependencies {
+  $0.planClient.nextSession = { _, _ in .mock }
+  $0.appIconClient.current = { .light }
+})
 struct TodayCoordinatorTests {
   @Test func profileButtonPushesProfileWithTheSameDependencies() async throws {
     let coordinator = withDependencies {

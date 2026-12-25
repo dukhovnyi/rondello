@@ -3,4 +3,5 @@ public enum LogCategory: String, Sendable {
   case appLaunch
   case onboarding
   case persistence
+  case settings
 }

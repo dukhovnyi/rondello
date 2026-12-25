@@ -99,7 +99,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .listRow: "DSListRow"
     case .avatar: "DSAvatar"
     case .categoryGlyph: "DSCategoryGlyph"
-    case .logo: "DSLogo"
+    case .logo: "DSLogo, DSAppIcon"
     case .tabBar: "DSTabBar"
     case .weekCalendar: "DSWeekCalendar"
     }

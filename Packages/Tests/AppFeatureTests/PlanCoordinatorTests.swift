@@ -1,4 +1,5 @@
 import AppFeature
+import AppIconClient
 import Dependencies
 import DependenciesTestSupport
 import Models
@@ -8,6 +9,7 @@ import Testing
 
 @MainActor
 @Suite(.dependencies {
+  $0.appIconClient.current = { .light }
   $0.userClient.ensureUser = { .mock }
   $0.userClient.fetchTrainingProfile = { .mock }
   $0.userClient.saveTrainingProfile = { _ in }

@@ -110,6 +110,15 @@ let package = Package(
       ]
     ),
 
+    // Which app icon is on the Home Screen.
+    .target(
+      name: "AppIconClient",
+      dependencies: [
+        .product(name: "Dependencies", package: "swift-dependencies"),
+        .product(name: "DependenciesMacros", package: "swift-dependencies"),
+      ]
+    ),
+
     // MARK: Data (adapters). Only the app target links these, through `LiveDependencies`.
 
     // The single on-device SQLite database: connection, file location, versioned migrations.
@@ -220,6 +229,13 @@ let package = Package(
         .product(name: "Dependencies", package: "swift-dependencies"),
       ]
     ),
+    .target(
+      name: "AppIconClientLive",
+      dependencies: [
+        "AppIconClient",
+        .product(name: "Dependencies", package: "swift-dependencies"),
+      ]
+    ),
     // Umbrella the app target imports so every `liveValue` is linked and registered.
     .target(
       name: "LiveDependencies",
@@ -230,6 +246,7 @@ let package = Package(
         "GymClientLive",
         "PlanClientLive",
         "LoggerClientLive",
+        "AppIconClientLive",
       ]
     ),
 
@@ -310,6 +327,7 @@ let package = Package(
       name: "SettingsFeature",
       dependencies: [
         "Models",
+        "AppIconClient",
         "UserClient",
         "LoggerClient",
         "DesignSystem",

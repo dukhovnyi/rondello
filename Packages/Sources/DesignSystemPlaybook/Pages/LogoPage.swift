@@ -20,6 +20,12 @@ struct LogoPage: View {
         PlaybookState("lockupHorizontal") { DSLogo(.lockupHorizontal, height: 48) }
         PlaybookState("lockupStacked") { DSLogo(.lockupStacked, height: 112) }
       }
+      PlaybookSection("App icons", note: "DSAppIcon. The same in light and dark appearance.") {
+        HStack(spacing: CGFloat.ds.spacing.xl) {
+          DSAppIcon(.light, size: 72)
+          DSAppIcon(.dark, size: 72)
+        }
+      }
       PlaybookSection("Small sizes") {
         HStack(spacing: CGFloat.ds.spacing.xl) {
           DSLogo(.mark, height: 16)

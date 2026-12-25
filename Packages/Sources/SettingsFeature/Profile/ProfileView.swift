@@ -1,3 +1,4 @@
+import AppIconClient
 import DesignSystem
 import Models
 import SwiftUI
@@ -34,6 +35,8 @@ public struct ProfileView: View {
         header(user)
         DSSectionLabel("Training")
         trainingCard(training)
+        DSSectionLabel("App icon")
+        appIcons
       }
     case .failed:
       VStack(spacing: CGFloat.ds.spacing.l) {
@@ -67,6 +70,24 @@ public struct ProfileView: View {
       }
     }
     .accessibilityElement(children: .combine)
+  }
+
+  private var appIcons: some View {
+    VStack(spacing: CGFloat.ds.spacing.s) {
+      DSOptionCard("Light", detail: "Red ring on a light tile", isSelected: model.appIcon == .light, swatchSize: 48) {
+        DSAppIcon(.light, size: 48)
+      } action: {
+        Task { await model.appIconTapped(.light) }
+      }
+      DSOptionCard("Dark", detail: "Red ring on a dark tile", isSelected: model.appIcon == .dark, swatchSize: 48) {
+        DSAppIcon(.dark, size: 48)
+      } action: {
+        Task { await model.appIconTapped(.dark) }
+      }
+      if model.appIconChangeFailed {
+        DSBanner("Couldn't change the icon", message: "Please try again.", kind: .warning)
+      }
+    }
   }
 
   private func trainingCard(_ training: TrainingProfile) -> some View {

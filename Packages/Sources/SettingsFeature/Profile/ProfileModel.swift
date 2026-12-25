@@ -1,3 +1,4 @@
+import AppIconClient
 import Dependencies
 import IssueReporting
 import LoggerClient
@@ -21,15 +22,20 @@ public final class ProfileModel: HashableObject {
   }
 
   public private(set) var state: State = .loading
+  /// `nil` until it is known.
+  public private(set) var appIcon: AppIcon?
+  public private(set) var appIconChangeFailed = false
   /// Asks to edit one answer, starting from the given profile.
   public var onEdit: (Field, TrainingProfile) -> Void = unimplemented("ProfileModel.onEdit")
 
+  @ObservationIgnored @Dependency(\.appIconClient) private var appIconClient
   @ObservationIgnored @Dependency(\.userClient) private var userClient
   @ObservationIgnored @Dependency(\.logger) private var logger
 
   public init() {}
 
   public func task() async {
+    appIcon = await appIconClient.current()
     await load()
   }
 
@@ -41,6 +47,21 @@ public final class ProfileModel: HashableObject {
   public func rowTapped(_ field: Field) {
     guard case let .loaded(_, training) = state else { return }
     onEdit(field, training)
+  }
+
+  public func appIconTapped(_ icon: AppIcon) async {
+    let previous = appIcon
+    guard icon != previous else { return }
+    // Shown at once; the system's own alert follows.
+    appIcon = icon
+    appIconChangeFailed = false
+    do {
+      try await appIconClient.set(icon)
+    } catch {
+      logger.error("Changing the app icon failed: \(error)", category: .settings)
+      appIcon = previous
+      appIconChangeFailed = true
+    }
   }
 
   /// Shows an answer that was just saved elsewhere.
