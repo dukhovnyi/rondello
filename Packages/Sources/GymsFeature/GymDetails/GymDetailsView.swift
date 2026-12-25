@@ -1,4 +1,5 @@
 import DesignSystem
+import EquipmentUI
 import GymClient
 import Models
 import SwiftUI

@@ -12,6 +12,7 @@ struct GlyphRowPage: View {
           glyph: Image(systemName: "figure.rower")
         )
         DSGlyphRow("Title and value only", value: "10 reps", glyph: Image(systemName: "bicycle"))
+        DSGlyphRow("Opens details", value: "10 reps", glyph: Image(systemName: "bicycle"), showsChevron: true)
         DSGlyphRow("No glyph", message: "The tile stays, so rows line up.", glyph: nil)
       }
     }

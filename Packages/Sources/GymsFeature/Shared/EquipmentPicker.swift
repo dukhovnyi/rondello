@@ -1,4 +1,5 @@
 import DesignSystem
+import EquipmentUI
 import Models
 import SwiftUI
 

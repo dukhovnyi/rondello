@@ -2,7 +2,7 @@
 import PackageDescription
 
 // Layers (arrows point inward only):
-//   App target → AppFeature → <X>Feature → <X>Client / Models / DesignSystem
+//   App target → AppFeature → <X>Feature → <X>Client / Models / DesignSystem / EquipmentUI
 //   App target → LiveDependencies → <X>ClientLive → LocalDatabase (GRDB)
 // Nothing but the app target and `*Tests` imports a `*Live` target or `LocalDatabase`.
 
@@ -265,10 +265,10 @@ let package = Package(
         "GymClient",
         "LoggerClient",
         "DesignSystem",
+        "EquipmentUI",
         .product(name: "SwiftUINavigation", package: "swift-navigation"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
       ],
-      resources: [.process("Resources")],
       swiftSettings: [.defaultIsolation(MainActor.self)]
     ),
     .testTarget(
@@ -289,6 +289,7 @@ let package = Package(
         "GymClient",
         "LoggerClient",
         "DesignSystem",
+        "EquipmentUI",
         .product(name: "SwiftUINavigation", package: "swift-navigation"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
       ],
@@ -364,6 +365,18 @@ let package = Package(
     .testTarget(
       name: "DesignSystemTests",
       dependencies: ["DesignSystem"]
+    ),
+
+    // Names and glyphs of gym equipment, shared by the features that show it.
+    .target(
+      name: "EquipmentUI",
+      dependencies: ["Models"],
+      resources: [.process("Resources")],
+      swiftSettings: [.defaultIsolation(MainActor.self)]
+    ),
+    .testTarget(
+      name: "EquipmentUITests",
+      dependencies: ["EquipmentUI"]
     ),
 
     // MARK: Tools

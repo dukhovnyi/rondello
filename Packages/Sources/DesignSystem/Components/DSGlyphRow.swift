@@ -6,18 +6,23 @@ public struct DSGlyphRow: View {
   private let value: LocalizedStringKey?
   private let message: LocalizedStringKey?
   private let glyph: Image?
+  private let showsChevron: Bool
 
-  /// - Parameter glyph: A 48 pt template image; the row colors it. `nil` leaves the tile empty.
+  /// - Parameters:
+  ///   - glyph: A 48 pt template image; the row colors it. `nil` leaves the tile empty.
+  ///   - showsChevron: For a row inside a button that opens details.
   public init(
     _ title: LocalizedStringKey,
     value: LocalizedStringKey? = nil,
     message: LocalizedStringKey? = nil,
-    glyph: Image?
+    glyph: Image?,
+    showsChevron: Bool = false
   ) {
     self.title = title
     self.value = value
     self.message = message
     self.glyph = glyph
+    self.showsChevron = showsChevron
   }
 
   public var body: some View {
@@ -43,8 +48,17 @@ public struct DSGlyphRow: View {
             .fixedSize(horizontal: false, vertical: true)
         }
       }
+      .multilineTextAlignment(.leading)
       .frame(maxWidth: .infinity, alignment: .leading)
+      if showsChevron {
+        Image(systemName: "chevron.right")
+          .font(.system(size: 13, weight: .semibold))
+          .foregroundStyle(Color.ds.text.tertiary)
+          .frame(height: 20)
+          .accessibilityHidden(true)
+      }
     }
+    .contentShape(Rectangle())
     .accessibilityElement(children: .combine)
   }
 

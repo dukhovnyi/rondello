@@ -7,6 +7,8 @@ enum MovementGlyph {
 
   /// `nil` for a movement this version has no glyph for, for example one removed from the library.
   static func image(_ id: String) -> Image? {
-    UIImage(named: name(id), in: PlanFeatureResources.bundle, with: nil).map(Image.init(uiImage:))
+    let bundle = PlanFeatureResources.bundle
+    // By name, not from the `UIImage`: only then the vector stays sharp at any size.
+    return UIImage(named: name(id), in: bundle, with: nil) == nil ? nil : Image(name(id), bundle: bundle)
   }
 }

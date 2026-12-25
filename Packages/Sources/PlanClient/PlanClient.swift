@@ -61,10 +61,20 @@ extension PlanClient: TestDependencyKey {
       cancelWorkout: { _ in latest.setValue(nil) },
       saveReview: { _, review in latest.withValue { $0?.review = review } },
       movementInfo: { items in
-        Dictionary(
-          items.map { ($0, MovementInfo(id: $0.exerciseID?.rawValue ?? "hip_circles", summary: "How to do it, in short.")) },
-          uniquingKeysWith: { first, _ in first }
-        )
+        items.reduce(into: [:]) { info, item in
+          info[item] = MovementInfo(
+            id: item.exerciseID?.rawValue ?? "hip_circles",
+            summary: "How to do it, in short.",
+            guide: MovementGuide(
+              steps: ["Get into position.", "Do the movement with control.", "Return and repeat."],
+              standard: "A rep counts when you finish standing tall.",
+              mistakes: ["Rushing", "Holding your breath"],
+              easier: "Use less weight."
+            ),
+            patterns: item.exerciseID == nil ? [] : [.squat],
+            equipmentOptions: item.exerciseID == nil ? [] : [[.barbell20, .squatRack]]
+          )
+        }
       },
       resetToday: { latest.setValue(nil) }
     )

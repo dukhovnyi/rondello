@@ -195,7 +195,7 @@ public final class TodayModel: HashableObject {
   /// How to do the exercises of one card, during the workout and after it.
   public func workoutPartTapped(_ part: WorkoutPart) {
     guard destination == nil else { return }
-    let model = withDependencies(from: self) { WorkoutPartModel(part: part) }
+    let model = withDependencies(from: self) { WorkoutPartModel(part: part, equipment: gym?.equipment ?? []) }
     model.onClose = { [weak self] in self?.destination = nil }
     destination = .part(model)
   }

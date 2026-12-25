@@ -9,6 +9,7 @@ public struct Exercise: Identifiable, Hashable, Decodable, Sendable {
   public let name: String
   /// How to do it, in one or two short sentences.
   public let summary: String
+  public let guide: MovementGuide
   public let roles: Set<ExerciseRole>
   public let patterns: Set<MovementPattern>
   /// Any inner list is enough. Empty means no equipment.

@@ -9,6 +9,7 @@ public struct Drill: Identifiable, Hashable, Decodable, Sendable {
   public let name: String
   /// How to do it, in one or two short sentences.
   public let summary: String
+  public let guide: MovementGuide
   public let phase: Phase
   /// Movements it prepares for or follows. Empty suits any session.
   public let patterns: Set<MovementPattern>

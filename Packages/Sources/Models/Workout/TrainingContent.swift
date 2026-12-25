@@ -29,9 +29,9 @@ public struct TrainingContent: Hashable, Decodable, Sendable {
   /// `nil` when the movement is not in the library any more.
   public func info(for item: WorkoutItem) -> MovementInfo? {
     if let id = item.exerciseID {
-      return exercise(id).map { MovementInfo(id: $0.id.rawValue, summary: $0.summary) }
+      return exercise(id).map { MovementInfo($0) }
     }
-    return drills.first { $0.name == item.name }.map { MovementInfo(id: $0.id, summary: $0.summary) }
+    return drills.first { $0.name == item.name }.map { MovementInfo($0) }
   }
 
   /// Everything that must not be loaded when these areas hurt or are limited.

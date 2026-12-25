@@ -68,7 +68,7 @@ The DesignSystem module does not import `Models`; it defines its own `DSCategory
 
 - Every exercise and drill has its own glyph: Figma page "Equipment", frame "Movement glyphs", component `Movement/<id>` =
   asset `exercise-<id>` in `PlanFeature` (48 pt grid, 2.5 pt stroke, round caps, template image).
-- A new exercise or drill ships with a glyph and a one or two sentence `summary`; tests fail without them.
+- A new exercise or drill ships with a glyph, a one or two sentence `summary` and a `guide` (steps, standard, mistakes, easier); tests fail without them.
 
 ## Component rules
 

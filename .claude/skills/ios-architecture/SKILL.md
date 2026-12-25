@@ -30,7 +30,8 @@ Arrows point inward only. Concretely:
 | `<X>Client` | Models, Dependencies, DependenciesMacros | SwiftUI, other clients' Live |
 | `<X>ClientLive` | its Client, Models, 3rd-party SDKs | features, DesignSystem |
 | `DesignSystem` | SwiftUI | Models, clients, features |
-| `<X>Feature` | Models, Programming, Clients, DesignSystem, SwiftUINavigation | other features, any `*Live` |
+| `EquipmentUI` | Models, SwiftUI | clients, features |
+| `<X>Feature` | Models, Programming, Clients, DesignSystem, EquipmentUI, SwiftUINavigation | other features, any `*Live` |
 | `AppFeature` | all features | any `*Live` |
 | App target | AppFeature + all `*Live` | — |
 
@@ -67,6 +68,7 @@ Packages/Sources/
   PurchasesClient/ + Live RevenueCat/StoreKit 2
   AnalyticsClient/ + Live event tracking
   DesignSystem/           tokens, typography, components, category glyphs
+  EquipmentUI/            names and glyphs of gym equipment, shared by features
   OnboardingFeature/      goal, starting point, schedule, limitations, baseline tests
   GymsFeature/            add gym, equipment checklist, switch gym
   PlanFeature/            today, week plan, swap exercise

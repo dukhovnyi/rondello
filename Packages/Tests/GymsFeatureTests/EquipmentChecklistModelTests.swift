@@ -7,7 +7,6 @@ import GymClient
 import Models
 import TestSupport
 import Testing
-import UIKit
 
 @MainActor
 struct EquipmentChecklistModelTests {
@@ -30,11 +29,6 @@ struct EquipmentChecklistModelTests {
 
     model.selectAllTapped(in: .engine)
     #expect(model.gym.equipment == [.dumbbells])
-  }
-
-  @Test(arguments: Equipment.allCases)
-  func everyItemHasAGlyph(item: Equipment) {
-    #expect(UIImage(named: item.glyphName, in: GymsFeatureResources.bundle, with: nil) != nil)
   }
 
   @Test func filterShowsOneGroup() {

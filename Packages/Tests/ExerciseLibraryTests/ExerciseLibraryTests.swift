@@ -99,6 +99,34 @@ struct ExerciseLibraryTests {
     #expect(Set(summaries.map(\.0)).count == summaries.count, "An exercise and a drill would share a glyph")
   }
 
+  @Test func everyMovementHasAGuide() {
+    let guides = content.exercises.map { ($0.id.rawValue, $0.guide) } + content.drills.map { ($0.id, $0.guide) }
+    for (id, guide) in guides {
+      #expect((3...5).contains(guide.steps.count), "\(id)")
+      #expect((2...4).contains(guide.mistakes.count), "\(id)")
+      #expect(guide.easier != nil, "\(id)")
+      for text in guide.steps + [guide.standard, guide.easier].compactMap({ $0 }) {
+        #expect(text.hasSuffix(".") && text.count <= 140, "\(id): \(text)")
+      }
+      #expect(guide.mistakes.allSatisfy { !$0.isEmpty && !$0.hasSuffix(".") }, "\(id)")
+    }
+  }
+
+  /// Engine work is measured by the machine or the clock; everything else says what counts.
+  @Test func everyCountedExerciseHasAStandard() {
+    for exercise in content.exercises where exercise.unit == .reps || !exercise.patterns.contains(.mono) {
+      #expect(exercise.guide.standard != nil, "\(exercise.id)")
+    }
+  }
+
+  @Test func equipmentFollowsTheGym() throws {
+    let bench = try #require(content.info(for: WorkoutItem(exerciseID: "incline_push_up", name: "", amount: 5, unit: .reps)))
+    #expect(bench.equipment(in: [.bench, .rower]) == [.bench])
+    #expect(bench.equipment(in: []) == [.plyoBox])
+    let squat = try #require(content.info(for: WorkoutItem(exerciseID: "air_squat", name: "", amount: 5, unit: .reps)))
+    #expect(squat.equipment(in: [.bench]).isEmpty)
+  }
+
   @Test func infoIsFoundForExercisesAndDrills() throws {
     let squat = content.info(for: WorkoutItem(exerciseID: "back_squat", name: "Old name", amount: 5, unit: .reps))
     #expect(squat?.id == "back_squat")
@@ -112,6 +140,9 @@ struct ExerciseLibraryTests {
   @Test func namesAvoidTrademarks() {
     let names = content.exercises.map(\.name) + content.templates.map(\.name) + content.drills.map(\.name)
       + content.exercises.map(\.summary) + content.drills.map(\.summary)
+      + (content.exercises.map(\.guide) + content.drills.map(\.guide)).flatMap {
+        $0.steps + $0.mistakes + [$0.standard, $0.easier].compactMap { $0 }
+      }
     for name in names {
       #expect(!name.localizedCaseInsensitiveContains("crossfit") && !name.localizedCaseInsensitiveContains("hyrox"))
     }

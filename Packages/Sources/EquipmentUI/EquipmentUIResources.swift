@@ -1,6 +1,6 @@
 import Foundation
 
 /// The module's bundle, reachable from its tests.
-enum GymsFeatureResources {
+enum EquipmentUIResources {
   static let bundle = Bundle.module
 }
