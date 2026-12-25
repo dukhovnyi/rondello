@@ -3,5 +3,6 @@
 @_exported import AppUsageClientLive
 @_exported import GymClientLive
 @_exported import LocalDatabase
+@_exported import PlanClientLive
 @_exported import UserClientLive
 @_exported import LoggerClientLive

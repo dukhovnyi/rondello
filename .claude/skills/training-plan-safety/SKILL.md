@@ -11,17 +11,19 @@ invents things. These rules override convenience.
 ## Pipeline (no LLM in the prototype and MVP, decided 2026-12-22)
 
 ```
-UserProfile + Gym.equipment + history + seed
+TrainingProfile + Gym.equipment + today's CheckIn + history + seed   (behaviour spec: docs/engine-spec.md)
         │
         ▼
-PlanBuilder (Programming, pure, on-device)
-   1. week skeleton   goal × days per week → ordered session templates
+WorkoutBuilder (Programming, pure, on-device), runs when the user taps Start workout
+   0. check-in        warning signs or headache → no workout, rest or a recovery walk instead
+   1. session queue   goal × days per week → ordered sessions; the next one after the last workout
+      then fit blocks to the session minutes (warm-up and cool-down are included)
    2. slot filling    each slot asks for a role and patterns → candidates from ExerciseLibrary that
                       the gym can host, the level allows and the limitations do not exclude
    3. dosing          reps / metres / calories from the slot's work time; loads from ProgressionRules
         │
         ▼
-PlanValidator (Programming, pure): same checks for every plan, generated or edited
+WorkoutValidator (Programming, pure): same checks for every workout, generated or edited
    ├─ every exerciseID exists in ExerciseLibrary
    ├─ every exercise's required equipment ⊆ gym equipment (with quantities/weights)
    ├─ excluded by user limitations/injuries → reject
@@ -29,15 +31,15 @@ PlanValidator (Programming, pure): same checks for every plan, generated or edit
    ├─ loads clamped by ProgressionRules (max increase vs last logged; conservative default without history)
    └─ return mode: stricter caps and tests instead of 1RM
         │
-   valid ──► WeekPlan          invalid ──► bug: report issue, use the bodyweight-only week
+   valid ──► Workout           invalid ──► bug: report issue, use the light bodyweight workout
 ```
 
 ## Rules
 
 1. **Code builds the plan, not an LLM.** Do not add an LLM call, prompt or provider SDK to plan generation.
    If the owner reopens this decision, an LLM may only choose IDs from the library, behind our backend,
-   and `PlanValidator` still has the last word.
-2. **Deterministic and offline.** The same inputs and seed give the same week. Variety comes from an injected
+   and `WorkoutValidator` still has the last word.
+2. **Deterministic and offline.** The same inputs and seed give the same workout. Variety comes from an injected
    seed and recent history, never from `Int.random` or `Date()` inside `Programming`.
 3. **The validator only makes a plan safer** (remove, substitute, reduce), never heavier. An unfillable slot is
    filled from a wider candidate set or dropped; it never gets an exercise the gym cannot host.
@@ -50,7 +52,8 @@ PlanValidator (Programming, pure): same checks for every plan, generated or edit
    stored in `ReturnModeRules`; do not invent new values in code reviews or prompts. If a value is missing, ask.
 6. **Limitations.** User-declared injuries/limitations map to excluded movement patterns; a plan that
    contains an excluded pattern is invalid, not "warned".
-7. **Generation cadence.** Weekly and on gym change, not on every app open (a stable week the user can trust).
+7. **Generation cadence.** On Start workout, after the check-in; one start per day (decided 2026-12-25). Nothing is
+   generated ahead: a calendar may only mark planned days. A started workout is stored and never rebuilt.
 8. **Copy.** Plans show a short "not medical advice; stop if you feel pain" note in onboarding and settings.
    Do not write UI copy that promises results or diagnoses anything.
 9. **Trademarks.** Formats may be described generically ("race simulation", "sled push"); no "CrossFit"/"HYROX"
@@ -60,8 +63,13 @@ PlanValidator (Programming, pure): same checks for every plan, generated or edit
 11. **Content is one versioned JSON** (`training-content.json`: exercises, substitutions, templates, weeks) bundled
     with the app. `schemaVersion` guards decoding, `contentVersion` identifies the content. Later a newer version may
     be downloaded in the background; accept it only if it decodes, has a supported `schemaVersion` and passes the
-    integrity tests below, otherwise keep the bundled copy. A generated week is saved as a resolved snapshot with its
-    `contentVersion`, so a content update never changes an existing week. Never reuse or rename an exercise ID.
+    integrity tests below, otherwise keep the bundled copy. A generated workout is saved as a resolved snapshot with its
+    `contentVersion`, so a content update never changes an existing workout. Never reuse or rename an exercise ID.
+
+12. **Templates follow the gym.** `replaces` takes turns with a template when every `anyOf` slot can be filled;
+   `fallbackFor` steps in when the original cannot be done as written. The owner's real workouts
+   (`OwnerWorkout.swift`) are the reference: keep them possible when content changes.
+   Shoulder has two levels (any load / overhead only); pain in the check-in always uses the stricter one.
 
 ## Exercise library model (shape)
 
@@ -88,6 +96,8 @@ public struct Exercise: Identifiable, Codable, Sendable, Equatable {
 - Validator rejects unknown IDs, missing equipment, excluded patterns, over-volume.
 - Progression clamp: table-driven over previous/proposed/no-history/return-mode.
 - Every library exercise has ≥ 1 valid substitution; substitution never needs equipment the gym lacks.
-- Builder yields a valid week for each goal × days-per-week × gym fixture, including a bodyweight-only gym.
-- Same inputs and seed → identical week; switching gym changes only what the new gym cannot host.
+- Builder yields a valid workout for each goal × days × minutes × gym × limitation, including a bodyweight-only gym.
+- Same inputs and seed → identical workout.
+- Warning signs and headache never yield a workout; feeling worse never makes a workout longer or harder.
+- The situations in `docs/engine-examples.md`.
 - Bundled JSON decodes, IDs are unique, and every referenced ID exists.

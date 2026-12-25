@@ -44,6 +44,29 @@ let package = Package(
       ]
     ),
 
+    // Bundled training content (JSON) and its loader.
+    .target(
+      name: "ExerciseLibrary",
+      dependencies: ["Models"],
+      resources: [.process("Resources")]
+    ),
+    .testTarget(
+      name: "ExerciseLibraryTests",
+      dependencies: ["ExerciseLibrary", "Models"]
+    ),
+    // Pure rules: builds and validates workouts. No side effects, no Dependencies, no SwiftUI.
+    .target(
+      name: "Programming",
+      dependencies: [
+        "Models",
+        .product(name: "Tagged", package: "swift-tagged"),
+      ]
+    ),
+    .testTarget(
+      name: "ProgrammingTests",
+      dependencies: ["Programming", "ExerciseLibrary", "Models", "TestSupport"]
+    ),
+
     // MARK: Client interfaces (ports)
 
     .target(
@@ -65,6 +88,14 @@ let package = Package(
 
     .target(
       name: "GymClient",
+      dependencies: [
+        "Models",
+        .product(name: "Dependencies", package: "swift-dependencies"),
+        .product(name: "DependenciesMacros", package: "swift-dependencies"),
+      ]
+    ),
+    .target(
+      name: "PlanClient",
       dependencies: [
         "Models",
         .product(name: "Dependencies", package: "swift-dependencies"),
@@ -156,6 +187,32 @@ let package = Package(
         .product(name: "CustomDump", package: "swift-custom-dump"),
       ]
     ),
+    // Runs the workout engine and keeps the log of started sessions.
+    .target(
+      name: "PlanClientLive",
+      dependencies: [
+        "PlanClient",
+        "ExerciseLibrary",
+        "LocalDatabase",
+        "LoggerClient",
+        "Models",
+        "Programming",
+        .product(name: "GRDB", package: "GRDB.swift"),
+        .product(name: "Dependencies", package: "swift-dependencies"),
+        .product(name: "IssueReporting", package: "swift-issue-reporting"),
+      ]
+    ),
+    .testTarget(
+      name: "PlanClientLiveTests",
+      dependencies: [
+        "PlanClientLive",
+        "TestSupport",
+        "LocalDatabase",
+        .product(name: "GRDB", package: "GRDB.swift"),
+        .product(name: "DependenciesTestSupport", package: "swift-dependencies"),
+        .product(name: "CustomDump", package: "swift-custom-dump"),
+      ]
+    ),
     .target(
       name: "LoggerClientLive",
       dependencies: [
@@ -171,6 +228,7 @@ let package = Package(
         "UserClientLive",
         "AppUsageClientLive",
         "GymClientLive",
+        "PlanClientLive",
         "LoggerClientLive",
       ]
     ),
@@ -226,6 +284,7 @@ let package = Package(
       name: "PlanFeature",
       dependencies: [
         "Models",
+        "PlanClient",
         "UserClient",
         "GymClient",
         "LoggerClient",
@@ -233,12 +292,14 @@ let package = Package(
         .product(name: "SwiftUINavigation", package: "swift-navigation"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
       ],
+      resources: [.process("Resources")],
       swiftSettings: [.defaultIsolation(MainActor.self)]
     ),
     .testTarget(
       name: "PlanFeatureTests",
       dependencies: [
         "PlanFeature",
+        "ExerciseLibrary",
         "TestSupport",
         .product(name: "DependenciesTestSupport", package: "swift-dependencies"),
         .product(name: "CustomDump", package: "swift-custom-dump"),

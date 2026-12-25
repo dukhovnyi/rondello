@@ -22,7 +22,9 @@ extension TrainingProfile {
 
   /// "Lower back, knee": only the first area is capitalized.
   var limitationsSummary: String {
-    let names = BodyArea.allCases.filter(limitations.areas.contains).map(\.name)
+    let names = BodyArea.allCases.filter(limitations.areas.contains).map { area in
+      area == .shoulder && limitations.shoulderOverheadOnly ? String(localized: "Shoulder (overhead)") : area.name
+    }
     guard let first = names.first else { return String(localized: "None") }
     return ([first] + names.dropFirst().map { $0.lowercased() }).joined(separator: ", ")
   }

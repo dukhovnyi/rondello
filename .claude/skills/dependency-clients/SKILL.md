@@ -102,7 +102,7 @@ When a model or coordinator creates a child model, create it inside
 |---|---|---|
 | `GymClient` | gyms + equipment | local DB, later Supabase sync |
 | `ExerciseLibraryClient` | load bundled exercise library | bundled JSON |
-| `PlanClient` | get current week, request regeneration | on-device `PlanBuilder` → `PlanValidator` → local store |
+| `PlanClient` | preview the next session, start, finish or cancel today's workout | on-device `WorkoutBuilder` → `WorkoutValidator` → local store |
 | `WorkoutLogClient` | drafts, logged sets, history, PRs | local DB (offline-first) |
 | `AuthClient` | sign in, session | Supabase Auth |
 | `PurchasesClient` | offerings, purchase, entitlement stream | RevenueCat + StoreKit 2 |

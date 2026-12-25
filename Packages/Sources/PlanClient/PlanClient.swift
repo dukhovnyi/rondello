@@ -1,0 +1,79 @@
+import Dependencies
+import DependenciesMacros
+import Foundation
+import Models
+
+/// Today's workout: what comes next, the start, the finish and what the user thought of it.
+/// Built and stored on the device; works offline.
+@DependencyClient
+public struct PlanClient: Sendable {
+  /// What the next workout will be about in this gym. Exercises are picked at the start.
+  public var nextSession: @Sendable (_ profile: TrainingProfile, _ gym: Gym) async throws -> SessionPreview
+  /// The most recent started session, finished or not.
+  public var latestWorkout: @Sendable () async throws -> Workout?
+  /// Builds today's workout and stores it, or advises to rest (nothing is stored then).
+  /// Throws `PlanClientError.alreadyStarted` on a second start in a day.
+  public var startWorkout:
+    @Sendable (_ profile: TrainingProfile, _ gym: Gym, _ checkIn: CheckIn) async throws -> WorkoutStart
+  /// Uses the day's start, like a workout. Throws `PlanClientError.alreadyStarted` too.
+  public var startRecoveryWalk: @Sendable (_ checkIn: CheckIn) async throws -> Workout
+  /// Throws `PlanClientError.closed` when the session is not active any more.
+  public var finishWorkout: @Sendable (_ id: Workout.ID, _ endedAt: Date) async throws -> Workout
+  /// Undoes an accidental start. Throws `PlanClientError.closed` once `Workout.cancelWindow` has passed.
+  public var cancelWorkout: @Sendable (_ id: Workout.ID) async throws -> Void
+  public var saveReview: @Sendable (_ id: Workout.ID, _ review: WorkoutReview) async throws -> Void
+  /// How to do these movements. Ones that are not in the library any more are left out.
+  public var movementInfo: @Sendable (_ items: [WorkoutItem]) async throws -> [WorkoutItem: MovementInfo]
+  /// Development only: forgets today's start, so another workout can be built.
+  public var resetToday: @Sendable () async throws -> Void
+}
+
+extension PlanClient: TestDependencyKey {
+  public static let testValue = PlanClient()
+
+  public static var previewValue: PlanClient {
+    let latest = LockIsolated<Workout?>(nil)
+    return PlanClient(
+      nextSession: { _, _ in .preview },
+      latestWorkout: { latest.value },
+      startWorkout: { _, gym, checkIn in
+        if let reason = checkIn.restReason { return .restAdvised(reason) }
+        var workout = Workout.preview
+        workout.gymID = gym.id
+        workout.checkIn = checkIn
+        latest.withValue { [workout] in $0 = workout }
+        return .started(workout)
+      },
+      startRecoveryWalk: { _ in
+        var workout = Workout.preview
+        workout.activity = .recoveryWalk(minutes: 20)
+        latest.withValue { [workout] in $0 = workout }
+        return workout
+      },
+      finishWorkout: { _, endedAt in
+        latest.withValue {
+          var workout = $0 ?? .preview
+          workout.endedAt = endedAt
+          $0 = workout
+          return workout
+        }
+      },
+      cancelWorkout: { _ in latest.setValue(nil) },
+      saveReview: { _, review in latest.withValue { $0?.review = review } },
+      movementInfo: { items in
+        Dictionary(
+          items.map { ($0, MovementInfo(id: $0.exerciseID?.rawValue ?? "hip_circles", summary: "How to do it, in short.")) },
+          uniquingKeysWith: { first, _ in first }
+        )
+      },
+      resetToday: { latest.setValue(nil) }
+    )
+  }
+}
+
+extension DependencyValues {
+  public var planClient: PlanClient {
+    get { self[PlanClient.self] }
+    set { self[PlanClient.self] = newValue }
+  }
+}

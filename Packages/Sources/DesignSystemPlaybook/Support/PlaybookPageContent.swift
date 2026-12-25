@@ -34,6 +34,7 @@ public struct PlaybookPageContent: View {
       case .featuredCard: FeaturedCardPage()
       case .iconRow: IconRowPage()
       case .glyphItem: GlyphItemPage()
+      case .glyphRow: GlyphRowPage()
       case .checklistRow: ChecklistRowPage()
       case .equipmentTile: EquipmentTilePage()
       case .listRow: ListRowPage()

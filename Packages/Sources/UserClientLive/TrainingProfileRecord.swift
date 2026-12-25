@@ -20,6 +20,7 @@ struct TrainingProfileRecord: Codable, Equatable, Sendable, FetchableRecord, Per
   /// Raw values, sorted so the stored JSON is stable.
   var preferredDays: [String]
   var limitationAreas: [String]
+  var shoulderOverheadOnly: Bool
   var limitationNotes: String
   var gobletSquatKg: Double?
   var row500mSeconds: Int?
@@ -39,6 +40,7 @@ extension TrainingProfileRecord {
       sessionMinutes: profile.schedule.sessionMinutes,
       preferredDays: profile.schedule.preferredDays.map(\.rawValue).sorted(),
       limitationAreas: profile.limitations.areas.map(\.rawValue).sorted(),
+      shoulderOverheadOnly: profile.limitations.shoulderOverheadOnly,
       limitationNotes: profile.limitations.notes,
       gobletSquatKg: profile.baseline.gobletSquatKg,
       row500mSeconds: profile.baseline.row500mSeconds,
@@ -63,6 +65,7 @@ extension TrainingProfile {
       ),
       limitations: Limitations(
         areas: Set(record.limitationAreas.compactMap(BodyArea.init(rawValue:))),
+        shoulderOverheadOnly: record.shoulderOverheadOnly,
         notes: record.limitationNotes
       ),
       baseline: BaselineTests(

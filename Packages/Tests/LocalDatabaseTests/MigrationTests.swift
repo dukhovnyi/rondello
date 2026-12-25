@@ -12,19 +12,20 @@ struct MigrationTests {
         try [
           AppDatabase.Table.userProfile, AppDatabase.Table.onboardingProgress, AppDatabase.Table.appUsage,
           AppDatabase.Table.trainingProfile, AppDatabase.Table.gym, AppDatabase.Table.gymEquipment,
-          AppDatabase.Table.gymChoice,
+          AppDatabase.Table.gymChoice, AppDatabase.Table.workout,
         ]
           .map { try db.tableExists($0) }
       )
     }
     #expect(migrated)
-    #expect(tables == Array(repeating: true, count: 7))
+    #expect(tables == Array(repeating: true, count: 8))
   }
 
-  @Test func syncedTablesCarrySyncColumns() throws {
+  @Test(arguments: [AppDatabase.Table.userProfile, AppDatabase.Table.gym, AppDatabase.Table.workout])
+  func syncedTablesCarrySyncColumns(table: String) throws {
     let writer = try AppDatabase.inMemory().writer()
     let columns = try writer.read { db in
-      try db.columns(in: AppDatabase.Table.userProfile).map(\.name)
+      try db.columns(in: table).map(\.name)
     }
     for required in ["id", "updatedAt", "deletedAt", "syncState"] {
       #expect(columns.contains(required), "missing \(required)")
@@ -78,6 +79,53 @@ struct MigrationTests {
       ]
     }
     #expect(rows == ["g1", "hybrid", "Box", "rower"])
+  }
+
+  @Test func v4KeepsEveryV3Row() throws {
+    let writer = try DatabaseQueue()
+    try AppDatabase.migrator.migrate(writer, upTo: AppDatabase.Migration.v3_gymChoice)
+    try writer.write { db in
+      try db.execute(sql: """
+        INSERT INTO gym (id, name, template, createdAt, updatedAt) VALUES ('g1', 'Box', 'raceReady', 0, 0);
+        INSERT INTO gymEquipment (gymID, equipment) VALUES ('g1', 'rower');
+        INSERT INTO gymChoice (gymID, chosenAt) VALUES ('g1', 0);
+        """)
+    }
+
+    try AppDatabase.migrator.migrate(writer)
+
+    let rows = try writer.read { db in
+      try [
+        String.fetchOne(db, sql: "SELECT name FROM gym"),
+        String.fetchOne(db, sql: "SELECT equipment FROM gymEquipment"),
+        String.fetchOne(db, sql: "SELECT gymID FROM gymChoice"),
+      ]
+    }
+    #expect(rows == ["Box", "rower", "g1"])
+  }
+
+  @Test func v5KeepsProfilesWithTheStricterShoulderAnswer() throws {
+    let writer = try DatabaseQueue()
+    try AppDatabase.migrator.migrate(writer, upTo: AppDatabase.Migration.v4_workout)
+    try writer.write { db in
+      try db.execute(sql: """
+        INSERT INTO userProfile (id, unitSystem, createdAt, updatedAt) VALUES ('u1', 'metric', 0, 0);
+        INSERT INTO trainingProfile (userID, daysPerWeek, sessionMinutes, limitationAreas, updatedAt)
+          VALUES ('u1', 3, 60, '["shoulder"]', 0);
+        INSERT INTO workout (id, startedAt, activity, checkIn, updatedAt) VALUES ('w1', 0, '{}', '{}', 0);
+        """)
+    }
+
+    try AppDatabase.migrator.migrate(writer)
+
+    let rows = try writer.read { db in
+      try [
+        String.fetchOne(db, sql: "SELECT limitationAreas FROM trainingProfile"),
+        String.fetchOne(db, sql: "SELECT shoulderOverheadOnly FROM trainingProfile"),
+        String.fetchOne(db, sql: "SELECT id FROM workout"),
+      ]
+    }
+    #expect(rows == [#"["shoulder"]"#, "0", "w1"])
   }
 
   @Test func deletingGymDeletesItsEquipment() throws {

@@ -11,7 +11,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
   // Feedback
   case banner, tag
   // Content
-  case card, heroCard, featuredCard, checklistRow, listRow, iconRow, glyphItem, avatar, categoryGlyph, logo
+  case card, heroCard, featuredCard, checklistRow, listRow, iconRow, glyphItem, glyphRow, avatar, categoryGlyph, logo
   // Navigation
   case tabBar
 
@@ -24,7 +24,8 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .chip, .equipmentTile, .toggleSwitch, .checkbox, .radio: .selection
     case .textField, .progressHeader: .inputs
     case .banner, .tag: .feedback
-    case .card, .heroCard, .featuredCard, .checklistRow, .listRow, .iconRow, .glyphItem, .avatar, .categoryGlyph, .logo:
+    case .card, .heroCard, .featuredCard, .checklistRow, .listRow, .iconRow, .glyphItem, .glyphRow, .avatar,
+      .categoryGlyph, .logo:
       .content
     case .tabBar: .navigation
     }
@@ -52,6 +53,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .featuredCard: "Featured Card"
     case .iconRow: "Icon Row"
     case .glyphItem: "Glyph Item"
+    case .glyphRow: "Glyph Row"
     case .checklistRow: "Checklist Row"
     case .listRow: "List Row"
     case .avatar: "Avatar"
@@ -84,6 +86,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .featuredCard: "DSFeaturedCard"
     case .iconRow: "DSIconRow"
     case .glyphItem: "DSGlyphItem"
+    case .glyphRow: "DSGlyphRow"
     case .checklistRow: "DSChecklistRow"
     case .listRow: "DSListRow"
     case .avatar: "DSAvatar"
@@ -115,6 +118,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .featuredCard: "star.square"
     case .iconRow: "list.bullet"
     case .glyphItem: "square.grid.2x2"
+    case .glyphRow: "list.dash.header.rectangle"
     case .checklistRow: "checklist"
     case .listRow: "list.bullet.rectangle"
     case .avatar: "person.crop.circle"

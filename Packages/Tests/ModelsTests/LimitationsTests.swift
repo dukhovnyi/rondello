@@ -21,6 +21,19 @@ struct LimitationsTests {
     #expect(limitations.notes == "Old injury")
   }
 
+  @Test func shoulderAnswerIsForgottenWithTheShoulder() {
+    var limitations = Limitations(areas: [.shoulder, .knee], shoulderOverheadOnly: true)
+    limitations.toggle(.knee)
+    #expect(limitations.shoulderOverheadOnly)
+    limitations.toggle(.shoulder)
+    limitations.toggle(.shoulder)
+    #expect(!limitations.shoulderOverheadOnly)
+
+    limitations.shoulderOverheadOnly = true
+    limitations.selectNone()
+    #expect(!limitations.shoulderOverheadOnly)
+  }
+
   @Test func returnModeFollowsBreakLength() {
     #expect(!TrainingProfile.empty.isReturnMode)
     #expect(TrainingProfile(breakLength: .underSixMonths).isReturnMode)

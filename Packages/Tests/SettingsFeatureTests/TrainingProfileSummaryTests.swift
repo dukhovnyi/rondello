@@ -13,6 +13,11 @@ struct TrainingProfileSummaryTests {
     #expect(profile.limitationsSummary == "Lower back, knee")
   }
 
+  @Test func overheadOnlyShoulderIsNamed() {
+    let limits = Limitations(areas: [.shoulder, .knee], shoulderOverheadOnly: true)
+    #expect(TrainingProfile(limitations: limits).limitationsSummary == "Shoulder (overhead), knee")
+  }
+
   @Test func emptyProfile() {
     let profile = TrainingProfile.empty
     #expect(profile.goalSummary == "Not set")

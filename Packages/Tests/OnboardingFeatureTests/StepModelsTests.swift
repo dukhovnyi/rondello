@@ -93,6 +93,14 @@ struct LimitationsModelTests {
     #expect(model.limitations.hasNone)
   }
 
+  @Test func shoulderCanBeLimitedOverheadOnly() {
+    let model = LimitationsModel(profile: .empty)
+    model.areaTapped(.shoulder)
+    #expect(!model.limitations.shoulderOverheadOnly)
+    model.shoulderLimitTapped(overheadOnly: true)
+    #expect(model.limitations == Limitations(areas: [.shoulder], shoulderOverheadOnly: true))
+  }
+
   @Test func continueSavesAreasAndTrimmedNotes() async {
     let saved = LockIsolated<TrainingProfile?>(nil)
     let model = withDependencies {

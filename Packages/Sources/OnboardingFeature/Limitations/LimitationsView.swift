@@ -31,6 +31,27 @@ public struct LimitationsView: View {
         }
       }
 
+      if model.limitations.areas.contains(.shoulder) {
+        VStack(alignment: .leading, spacing: CGFloat.ds.spacing.step) {
+          DSSectionLabel("Shoulder: what to avoid")
+          DSFlowLayout {
+            DSChip("Any shoulder load", isSelected: !model.limitations.shoulderOverheadOnly) {
+              model.shoulderLimitTapped(overheadOnly: false)
+            }
+            DSChip("Only overhead", isSelected: model.limitations.shoulderOverheadOnly) {
+              model.shoulderLimitTapped(overheadOnly: true)
+            }
+          }
+          Text(
+            model.limitations.shoulderOverheadOnly
+              ? "No overhead presses, no hanging. Floor press, rowing, SkiErg, slams and sled pulls stay."
+              : "No presses, no hanging, no SkiErg, slams or sled pulls."
+          )
+          .dsTextStyle(.bodyS)
+          .foregroundStyle(Color.ds.text.secondary)
+        }
+      }
+
       DSTextField(
         "Notes (optional)",
         text: $model.limitations.notes,
@@ -69,4 +90,12 @@ extension BodyArea {
 
 #Preview {
   LimitationsView(model: LimitationsModel(profile: .empty))
+}
+
+#Preview("Shoulder") {
+  LimitationsView(
+    model: LimitationsModel(
+      profile: TrainingProfile(limitations: Limitations(areas: [.shoulder], shoulderOverheadOnly: true))
+    )
+  )
 }

@@ -6,6 +6,7 @@ import IssueReporting
 import LoggerClient
 import Models
 import Observation
+import PlanClient
 import SwiftUINavigation
 import UserClient
 
@@ -19,8 +20,19 @@ public final class TodayModel: HashableObject {
     case failed
     /// Figma `11b`: the user skipped the gym step.
     case noGym(TrainingProfile)
-    /// Figma `11c`: there is a gym but no workout. Today's workout joins once plans exist.
-    case noPlan(Gym, TrainingProfile)
+    /// Figma `11d`: nothing started today. `previous` closed on its own without Finish (`11k`).
+    case ready(SessionPreview, previous: Workout?)
+    /// Figma `11h`, `11m`: a workout or a walk is going on.
+    case active(Workout)
+    /// Figma `11j`: today's session is over.
+    case done(Workout)
+  }
+
+  @CasePathable @dynamicMemberLookup
+  public enum Destination: Hashable {
+    case checkIn(CheckInModel)
+    case finish(FinishWorkoutModel)
+    case part(WorkoutPartModel)
   }
 
   /// `nil` until the screen appears.
@@ -31,6 +43,12 @@ public final class TodayModel: HashableObject {
   public private(set) var isLoaded = false
   private var loadFailed = false
   public private(set) var isSaving = false
+  public private(set) var nextSession: SessionPreview?
+  /// The most recent started session, of any day.
+  public private(set) var latestWorkout: Workout?
+  /// Exists while today's workout can be rated.
+  public private(set) var review: WorkoutReviewModel?
+  public var destination: Destination?
   public var alert: AlertState<TodayAlertAction>?
 
   public var onProfile: () -> Void = unimplemented("TodayModel.onProfile")
@@ -41,6 +59,8 @@ public final class TodayModel: HashableObject {
   public var onBaselineTests: (TrainingProfile) -> Void = unimplemented("TodayModel.onBaselineTests")
 
   @ObservationIgnored @Dependency(\.date.now) private var now
+  @ObservationIgnored @Dependency(\.calendar) private var calendar
+  @ObservationIgnored @Dependency(\.planClient) private var planClient
   @ObservationIgnored @Dependency(\.gymClient) private var gymClient
   @ObservationIgnored @Dependency(\.userClient) private var userClient
   @ObservationIgnored @Dependency(\.uuid) private var uuid
@@ -52,8 +72,27 @@ public final class TodayModel: HashableObject {
 
   public var content: Content {
     guard isLoaded else { return loadFailed ? .failed : .loading }
-    guard let gym else { return .noGym(trainingProfile) }
-    return .noPlan(gym, trainingProfile)
+    if let latestWorkout, let date {
+      if latestWorkout.isActive(at: date, calendar: calendar) { return .active(latestWorkout) }
+      if calendar.isDate(latestWorkout.startedAt, inSameDayAs: date) { return .done(latestWorkout) }
+    }
+    guard gym != nil else { return .noGym(trainingProfile) }
+    guard let nextSession else { return .loading }
+    return .ready(nextSession, previous: latestWorkout.flatMap { $0.endedAt == nil ? $0 : nil })
+  }
+
+  /// The gym only matters before the start: a started workout is never rebuilt.
+  public var showsGymSwitcher: Bool {
+    guard isLoaded else { return false }
+    switch content {
+    case .noGym, .ready: return true
+    case .loading, .failed, .active, .done: return false
+    }
+  }
+
+  public var canCancelStart: Bool {
+    guard let latestWorkout, let date else { return false }
+    return latestWorkout.canCancel(at: date)
   }
 
   /// Runs whenever the screen appears or the app becomes active, so the date is never yesterday's.
@@ -63,8 +102,11 @@ public final class TodayModel: HashableObject {
       plannedGymID = try await userClient.fetchUser()?.homeGymID
       trainingProfile = try await userClient.fetchTrainingProfile()
       gym = try await defaultGym()
+      if let gym { nextSession = try await planClient.nextSession(trainingProfile, gym) }
+      let latest = try await planClient.latestWorkout()
       isLoaded = true
       loadFailed = false
+      show(latest)
     } catch is CancellationError {
       return
     } catch {
@@ -108,12 +150,93 @@ public final class TodayModel: HashableObject {
 
   public func alertButtonTapped(_ action: TodayAlertAction?) async {
     alert = nil
-    if action == .retryWithoutGym { await withoutGymButtonTapped() }
+    switch action {
+    case .retryWithoutGym: await withoutGymButtonTapped()
+    case .cancelStart: await cancelStart()
+    case nil: break
+    }
   }
 
-  /// Plan generation does not exist yet: say so instead of pretending to build one.
-  public func buildPlanButtonTapped() {
-    alert = .planNotAvailable
+  // MARK: Workout
+
+  public func startWorkoutButtonTapped() {
+    guard let gym, destination == nil else { return }
+    let model = withDependencies(from: self) { CheckInModel(gymID: gym.id) }
+    model.onStarted = { [weak self] workout in
+      self?.destination = nil
+      self?.date = workout.startedAt
+      self?.show(workout)
+    }
+    model.onClose = { [weak self] in self?.destination = nil }
+    // Something changed since the screen loaded (another start, midnight): show what is true now.
+    model.onOutdated = { [weak self] in
+      self?.destination = nil
+      await self?.refresh()
+    }
+    destination = .checkIn(model)
+  }
+
+  public func finishWorkoutButtonTapped() {
+    guard case let .active(workout) = content, destination == nil else { return }
+    let model = withDependencies(from: self) { FinishWorkoutModel(workout: workout) }
+    model.onFinished = { [weak self] workout in
+      self?.destination = nil
+      self?.date = workout.endedAt
+      self?.show(workout)
+    }
+    model.onClose = { [weak self] in self?.destination = nil }
+    model.onOutdated = { [weak self] in
+      self?.destination = nil
+      await self?.refresh()
+    }
+    destination = .finish(model)
+  }
+
+  /// How to do the exercises of one card, during the workout and after it.
+  public func workoutPartTapped(_ part: WorkoutPart) {
+    guard destination == nil else { return }
+    let model = withDependencies(from: self) { WorkoutPartModel(part: part) }
+    model.onClose = { [weak self] in self?.destination = nil }
+    destination = .part(model)
+  }
+
+  public func cancelStartButtonTapped() {
+    alert = .confirmCancelStart
+  }
+
+  /// Development builds only: one start a day would block trying out several workouts.
+  public func resetTodayButtonTapped() async {
+    do {
+      try await planClient.resetToday()
+    } catch {
+      logger.error("Resetting today failed: \(error)", category: .persistence)
+    }
+    await refresh()
+  }
+
+  private func cancelStart() async {
+    guard let latestWorkout else { return }
+    do {
+      try await planClient.cancelWorkout(latestWorkout.id)
+    } catch PlanClientError.closed {
+      alert = .cancelStartTooLate
+    } catch {
+      logger.error("Cancelling the start failed: \(error)", category: .persistence)
+      alert = .cancelStartFailed
+    }
+    await refresh()
+  }
+
+  private func show(_ workout: Workout?) {
+    latestWorkout = workout
+    guard case let .done(workout) = content, workout.plan != nil else {
+      review = nil
+      return
+    }
+    // Coming back to the screen must not reset what is being typed.
+    if review?.workoutID != workout.id {
+      review = withDependencies(from: self) { WorkoutReviewModel(workout: workout) }
+    }
   }
 
   public func baselineTestsButtonTapped() {
@@ -126,7 +249,7 @@ public final class TodayModel: HashableObject {
 
   /// The first gym: it is where the user trains today and the one the plan is built for.
   public func gymAdded(_ gym: Gym) async {
-    self.gym = gym
+    await gymChosen(gym)
     guard plannedGymID != gym.id else { return }
     do {
       guard var user = try await userClient.fetchUser() else { return }
@@ -138,14 +261,24 @@ public final class TodayModel: HashableObject {
     }
   }
 
-  public func gymChosen(_ gym: Gym) {
+  /// Another gym can mean another kind of workout, not only other exercises.
+  public func gymChosen(_ gym: Gym) async {
     self.gym = gym
+    do {
+      let session = try await planClient.nextSession(trainingProfile, gym)
+      if self.gym == gym { nextSession = session }
+    } catch {
+      logger.error("Loading the next session failed: \(error)", category: .persistence)
+      if nextSession == nil {
+        isLoaded = false
+        loadFailed = true
+      }
+    }
   }
 
   /// Where the user trained last, then the gym the plan is built for, then any gym.
   ///
-  /// There is no workout log yet, so the last "Train here today" stands in for the last workout.
-  /// Once `WorkoutLogClient` exists, the last logged workout's gym goes here, after a choice made today.
+  /// Training somewhere else goes through "Train here today", so the last choice is the last workout's gym.
   private func defaultGym() async throws -> Gym? {
     for id in [try await gymClient.lastChosenGymID(), plannedGymID].compactMap({ $0 }) {
       if let gym = try await gymClient.fetchGym(id) { return gym }

@@ -4,6 +4,7 @@ import Foundation
 import GymClient
 import LoggerClient
 import Models
+import PlanClient
 import PlanFeature
 import TestSupport
 import Testing
@@ -13,6 +14,9 @@ import UserClient
 @Suite(.dependencies {
   $0.date.now = .mockNow
   $0.uuid = .incrementing
+  $0.calendar = .utc
+  $0.planClient.nextSession = { _, _ in .mock }
+  $0.planClient.latestWorkout = { nil }
 })
 struct TodayModelTests {
   let box = Gym.mock(id: UUID(1), name: "Box")
@@ -106,10 +110,10 @@ struct TodayModelTests {
     #expect(model.content == .noGym(.mock))
   }
 
-  @Test func withAGymAndNoWorkoutShowsTheNoPlanState() async {
+  @Test func withAGymAndNoWorkoutIsReadyToStart() async {
     let model = model(lastChosen: nil, home: garage.id)
     await model.refresh()
-    #expect(model.content == .noPlan(garage, .mock))
+    #expect(model.content == .ready(.mock, previous: nil))
   }
 
   @Test func retryAfterFailureLoads() async {
@@ -175,7 +179,7 @@ struct TodayModelTests {
     #expect(expected.equipment == [.runningRoute])
     #expect(savedGym.value == expected)
     #expect(savedUser.value?.homeGymID == expected.id)
-    #expect(model.content == .noPlan(expected, .mock))
+    #expect(model.content == .ready(.mock, previous: nil))
   }
 
   @Test func failedNoGymChoiceShowsAlertAndRetrySaves() async {
@@ -200,6 +204,22 @@ struct TodayModelTests {
     #expect(model.gym != nil)
   }
 
+  @Test func choosingAGymShowsWhatIsNextThere() async {
+    let asked = LockIsolated<[Gym.ID]>([])
+    let model = model(lastChosen: nil, home: nil)
+    await withDependencies {
+      $0.planClient.nextSession = { _, gym in
+        asked.withValue { $0.append(gym.id) }
+        return .mock
+      }
+    } operation: {
+      await model.gymChosen(box)
+      await model.gymChosen(hotel)
+    }
+    #expect(model.gym == hotel)
+    #expect(asked.value == [box.id, hotel.id])
+  }
+
   @Test func homeGymFailureStillShowsTheNewGym() async {
     struct DiskFull: Error {}
     let logs = LockIsolated<[LogEntry]>([])
@@ -209,14 +229,8 @@ struct TodayModelTests {
     }
     await model.refresh()
     await model.gymAdded(box)
-    #expect(model.content == .noPlan(box, .mock))
+    #expect(model.content == .ready(.mock, previous: nil))
     #expect(logs.value.count == 1)
-  }
-
-  @Test func buildingAPlanSaysItIsNotAvailable() {
-    let model = TodayModel()
-    model.buildPlanButtonTapped()
-    #expect(model.alert == .planNotAvailable)
   }
 
   @Test func baselineButtonPassesTheProfileAndShowsTheSavedOne() async {

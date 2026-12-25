@@ -25,7 +25,7 @@ public final class ChooseGymModel: HashableObject, Identifiable {
   public var path: [Path] = []
   public var alert: AlertState<GymSaveFailedAlertAction>?
 
-  public var onChosen: (Gym) -> Void = unimplemented("ChooseGymModel.onChosen")
+  public var onChosen: (Gym) async -> Void = unimplemented("ChooseGymModel.onChosen")
   public var onCancel: () -> Void = unimplemented("ChooseGymModel.onCancel")
 
   @ObservationIgnored @Dependency(\.gymClient) private var gymClient
@@ -62,7 +62,7 @@ public final class ChooseGymModel: HashableObject, Identifiable {
     defer { isSaving = false }
     do {
       try await gymClient.chooseGym(gym.id)
-      onChosen(gym)
+      await onChosen(gym)
     } catch {
       logger.error("Choosing a gym failed: \(error)", category: .persistence)
       alert = .chooseGymFailed

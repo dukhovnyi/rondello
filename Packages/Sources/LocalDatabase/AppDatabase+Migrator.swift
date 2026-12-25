@@ -89,6 +89,31 @@ extension AppDatabase {
         t.column("chosenAt", .datetime).notNull()
       }
     }
+
+    migrator.registerMigration(Migration.v4_workout) { db in
+      // One row per started session. What was built is a JSON snapshot, so later content or
+      // equipment changes never alter it. `gymID` is not a reference: the log outlives the gym.
+      try db.create(table: Table.workout) { t in
+        t.primaryKey("id", .text)
+        t.column("gymID", .text)
+        t.column("startedAt", .datetime).notNull().indexed()
+        t.column("endedAt", .datetime)
+        t.column("activity", .jsonText).notNull()
+        t.column("checkIn", .jsonText).notNull()
+        t.column("liked", .boolean)
+        t.column("note", .text).notNull().defaults(to: "")
+        t.column("updatedAt", .datetime).notNull()
+        t.column("deletedAt", .datetime)
+        t.column("syncState", .text).notNull().defaults(to: SyncState.pending.rawValue)
+      }
+    }
+
+    migrator.registerMigration(Migration.v5_shoulderLimit) { db in
+      // False is the stricter answer, so saved profiles keep what they had.
+      try db.alter(table: Table.trainingProfile) { t in
+        t.add(column: "shoulderOverheadOnly", .boolean).notNull().defaults(to: false)
+      }
+    }
     return migrator
   }
 
@@ -96,6 +121,8 @@ extension AppDatabase {
     public static let v1_user = "v1_user"
     public static let v2_trainingProfileAndGyms = "v2_trainingProfileAndGyms"
     public static let v3_gymChoice = "v3_gymChoice"
+    public static let v4_workout = "v4_workout"
+    public static let v5_shoulderLimit = "v5_shoulderLimit"
   }
 
   public enum Table {
@@ -106,5 +133,6 @@ extension AppDatabase {
     public static let gym = "gym"
     public static let gymEquipment = "gymEquipment"
     public static let gymChoice = "gymChoice"
+    public static let workout = "workout"
   }
 }

@@ -116,6 +116,13 @@ struct UserClientLiveTests {
     expectNoDifference(fetched, .mock)
   }
 
+  @Test func overheadOnlyShoulderRoundTrips() async throws {
+    _ = try await client.ensureUser()
+    let limits = Limitations(areas: [.shoulder], shoulderOverheadOnly: true)
+    try await client.saveTrainingProfile(TrainingProfile(limitations: limits))
+    #expect(try await client.fetchTrainingProfile().limitations == limits)
+  }
+
   @Test func savingTrainingProfileTwiceKeepsLatest() async throws {
     _ = try await client.ensureUser()
     try await client.saveTrainingProfile(TrainingProfile(goal: .fitnessRacing))

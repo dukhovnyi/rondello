@@ -1,0 +1,36 @@
+import Models
+@testable import PlanFeature
+import TestSupport
+import Testing
+
+@MainActor
+struct WorkoutTextTests {
+  @Test(arguments: [
+    (10, DoseUnit.reps, "10 reps"), (400, .meters, "400 m"), (12, .calories, "12 cal"),
+    (45, .seconds, "45 s"), (90, .seconds, "90 s"), (240, .seconds, "4 min"), (125, .seconds, "2:05 min"),
+  ])
+  func dose(amount: Int, unit: DoseUnit, text: String) {
+    #expect(WorkoutItem(name: "X", amount: amount, unit: unit).dose == text)
+  }
+
+  @Test func schemeDoseIsLeftToTheBlock() {
+    #expect(WorkoutItem(name: "X", amount: nil, unit: .reps).dose.isEmpty)
+  }
+
+  @Test func instructions() throws {
+    var block = try #require(WorkoutPlan.mock.blocks.first)
+    #expect(block.instructions == "5 sets · rest 2 min")
+    #expect(block.effort == "Effort up to 8 of 10: stop with about 2 reps left")
+    block.format = .forTime
+    block.scheme = [21, 15, 9]
+    block.restSeconds = nil
+    #expect(block.instructions == "21-15-9 reps of each, for time")
+    block.format = .amrap
+    #expect(block.instructions == "As many rounds as you can in 18 min")
+  }
+
+  @Test func shortDurationsCountAsAMinute() {
+    #expect(Duration.seconds(5).minutesText == "1 min")
+    #expect(Duration.seconds(52 * 60).minutesText == "52 min")
+  }
+}

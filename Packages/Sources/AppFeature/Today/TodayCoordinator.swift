@@ -58,7 +58,7 @@ public final class TodayCoordinator: HashableObject {
     let model = withDependencies(from: self) { EquipmentChecklistModel(gym: gym) }
     model.onSaved = { [weak self, weak model] gym in
       guard let self, let model else { return }
-      root.gymChosen(gym)
+      await root.gymChosen(gym)
       guard path.last == .equipment(model) else { return }
       path = []
     }
@@ -81,7 +81,7 @@ public final class TodayCoordinator: HashableObject {
     guard chooseGym == nil else { return }
     let model = withDependencies(from: self) { ChooseGymModel(selectedID: selected, plannedID: planned) }
     model.onChosen = { [weak self] gym in
-      self?.root.gymChosen(gym)
+      await self?.root.gymChosen(gym)
       self?.chooseGym = nil
     }
     model.onCancel = { [weak self] in self?.chooseGym = nil }

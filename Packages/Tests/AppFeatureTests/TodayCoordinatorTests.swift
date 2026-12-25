@@ -7,12 +7,14 @@ import GymClient
 import LoggerClient
 import Models
 import OnboardingFeature
+import PlanClient
 import SettingsFeature
 import TestSupport
 import Testing
 import UserClient
 
 @MainActor
+@Suite(.dependencies { $0.planClient.nextSession = { _, _ in .mock } })
 struct TodayCoordinatorTests {
   @Test func profileButtonPushesProfileWithTheSameDependencies() async throws {
     let coordinator = withDependencies {
@@ -119,7 +121,7 @@ struct TodayCoordinatorTests {
     } operation: {
       TodayCoordinator()
     }
-    coordinator.root.gymChosen(.mock())
+    await coordinator.root.gymChosen(.mock())
     coordinator.root.gymButtonTapped()
     let sheet = try #require(coordinator.chooseGym)
     await sheet.task()
@@ -131,9 +133,9 @@ struct TodayCoordinatorTests {
     #expect(coordinator.chooseGym == nil)
   }
 
-  @Test func cancelClosesTheSheetWithoutChangingTheGym() throws {
+  @Test func cancelClosesTheSheetWithoutChangingTheGym() async throws {
     let coordinator = TodayCoordinator()
-    coordinator.root.gymChosen(.mock())
+    await coordinator.root.gymChosen(.mock())
     coordinator.root.gymButtonTapped()
     let sheet = try #require(coordinator.chooseGym)
     #expect(sheet.selectedID == Gym.mock().id)

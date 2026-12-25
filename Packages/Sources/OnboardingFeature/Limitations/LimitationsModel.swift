@@ -24,6 +24,10 @@ public final class LimitationsModel: HashableObject {
     limitations.toggle(area)
   }
 
+  public func shoulderLimitTapped(overheadOnly: Bool) {
+    limitations.shoulderOverheadOnly = overheadOnly
+  }
+
   public func noneTapped() {
     limitations.selectNone()
   }

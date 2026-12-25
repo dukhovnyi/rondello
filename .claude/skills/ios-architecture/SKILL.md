@@ -58,10 +58,10 @@ Features never import each other. Cross-feature movement goes through a coordina
 ```
 Packages/Sources/
   Models/                 Gym, Equipment, Exercise, WorkoutTemplate, WeekPlan, SetLog, PR, UserProfile
-  Programming/            PlanBuilder, SubstitutionTable, ProgressionRules, PlanValidator, ReturnModeRules
+  Programming/            WorkoutBuilder, SubstitutionTable, ProgressionRules, WorkoutValidator, ReturnModeRules
   ExerciseLibrary/        bundled JSON of exercises, templates, substitutions + loader (pure, resources)
   GymClient/ + Live       gyms and equipment CRUD
-  PlanClient/ + Live      build weekly plan on-device (PlanBuilder, then PlanValidator) and persist it
+  PlanClient/ + Live      build today's workout on Start (WorkoutBuilder, then WorkoutValidator) and persist it
   WorkoutLogClient/ + Live  offline-first journal, drafts, history, PRs
   AuthClient/ + Live      Supabase auth
   PurchasesClient/ + Live RevenueCat/StoreKit 2

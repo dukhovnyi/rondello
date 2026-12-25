@@ -1,8 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// Header of Figma `11 Today` (date, title, profile button, gym switcher) and the first-run states
-/// `11b` and `11c`. The session itself arrives with plan generation.
+/// Header of Figma `11 Today` (date, title, profile button, gym switcher) and the state of the day:
+/// no gym yet (`11b`), ready to start (`11d`), in progress (`11h`, `11m`) or done (`11j`).
 public struct TodayView: View {
   @Bindable var model: TodayModel
   @Environment(\.scenePhase) private var scenePhase
@@ -22,12 +22,29 @@ public struct TodayView: View {
       .padding(.bottom, CGFloat.ds.spacing.xl)
       .frame(maxWidth: .infinity, alignment: .leading)
     }
+    // Starting and finishing show another day state: begin at its top, not where the list was left.
+    .id(scrollIdentity)
     .background(Color.ds.bg.canvas)
+    // Long workouts scroll: keep them from showing through the status bar.
+    .safeAreaInset(edge: .top, spacing: 0) {
+      Color.clear.frame(height: 0).background(Color.ds.bg.canvas)
+    }
     .task(id: scenePhase) {
       guard scenePhase == .active else { return }
       await model.refresh()
     }
     .alert($model.alert) { action in await model.alertButtonTapped(action) }
+    .sheet(item: $model.destination.checkIn) { CheckInView(model: $0) }
+    .sheet(item: $model.destination.finish) { FinishWorkoutView(model: $0) }
+    .sheet(item: $model.destination.part) { WorkoutPartView(model: $0) }
+  }
+
+  private var scrollIdentity: String {
+    switch model.content {
+    case .loading, .failed, .noGym, .ready: "before"
+    case .active: "active"
+    case .done: "done"
+    }
   }
 
   private var header: some View {
@@ -45,7 +62,7 @@ public struct TodayView: View {
           model.profileButtonTapped()
         }
       }
-      if model.isLoaded {
+      if model.showsGymSwitcher {
         gymSwitcher
       }
     }
@@ -67,14 +84,37 @@ public struct TodayView: View {
         onAddGym: { model.addGymButtonTapped() },
         onWithoutGym: { Task { await model.withoutGymButtonTapped() } }
       )
-    case let .noPlan(gym, profile):
-      TodayNoPlanView(
-        gym: gym,
-        profile: profile,
-        onBuildPlan: { model.buildPlanButtonTapped() },
+    case let .ready(session, previous):
+      TodayReadyView(
+        session: session,
+        previous: previous,
+        showsBaselineCard: model.latestWorkout == nil && model.trainingProfile.baseline == .notTested,
+        onStart: { model.startWorkoutButtonTapped() },
         onBaselineTests: { model.baselineTestsButtonTapped() }
       )
+    case let .active(workout):
+      TodayActiveView(
+        workout: workout,
+        canCancel: model.canCancelStart,
+        onPart: { model.workoutPartTapped($0) },
+        onFinish: { model.finishWorkoutButtonTapped() },
+        onCancelStart: { model.cancelStartButtonTapped() }
+      )
+      resetButton
+    case let .done(workout):
+      TodayDoneView(workout: workout, review: model.review, onPart: { model.workoutPartTapped($0) })
+      resetButton
     }
+  }
+
+  /// Development builds only.
+  @ViewBuilder private var resetButton: some View {
+    #if DEBUG
+      DSButton("Debug: reset today", variant: .outline, size: .small, trailingSystemImage: nil) {
+        Task { await model.resetTodayButtonTapped() }
+      }
+      .padding(.top, CGFloat.ds.spacing.l)
+    #endif
   }
 
   private var dateLabel: some View {
