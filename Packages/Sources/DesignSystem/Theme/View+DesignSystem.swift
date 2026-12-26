@@ -6,7 +6,7 @@ public extension View {
   /// - Parameters:
   ///   - theme: Palette and light/dark mapping. Swap it to restyle the app.
   ///   - appearance: Force light or dark, or follow the system.
-  func designSystem(theme: DSTheme = .ronda, appearance: DSAppearance = .system) -> some View {
+  func designSystem(theme: DSTheme = .rondello, appearance: DSAppearance = .system) -> some View {
     modifier(DSDesignSystemModifier(theme: theme, appearance: appearance))
   }
 }

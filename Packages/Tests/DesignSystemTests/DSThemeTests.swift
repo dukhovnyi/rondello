@@ -43,36 +43,36 @@ import Testing
     ("logo/mark", \DSColors.logo.mark, 0xD7261E),
   ] as [(String, KeyPath<DSColors, Color> & Sendable, UInt32)])
   func lightTokensMatchFigma(name: String, token: KeyPath<DSColors, Color> & Sendable, hex: UInt32) {
-    #expect(DSTheme.ronda.light[keyPath: token] == Color(hex: hex), "\(name)")
+    #expect(DSTheme.rondello.light[keyPath: token] == Color(hex: hex), "\(name)")
   }
 
   @Test func colorsForSchemePicksMatchingAppearance() {
-    let theme = DSTheme.ronda
+    let theme = DSTheme.rondello
     #expect(theme.colors(for: .light) == theme.light)
     #expect(theme.colors(for: .dark) == theme.dark)
   }
 
   @Test func darkModeInvertsInkRoles() {
-    let dark = DSTheme.ronda.dark
-    let neutral = DSPalette.ronda.neutral
+    let dark = DSTheme.rondello.dark
+    let neutral = DSPalette.rondello.neutral
     #expect(dark.bg.canvas == neutral.s900)
     #expect(dark.text.primary == neutral.s25)
     // The black CTA becomes a light block with dark text.
     #expect(dark.button.primary.bg == neutral.s25)
     #expect(dark.button.primary.fg == neutral.s900)
     // Brand hue stays the same in both appearances.
-    #expect(dark.brand.primary == DSTheme.ronda.light.brand.primary)
+    #expect(dark.brand.primary == DSTheme.rondello.light.brand.primary)
   }
 
   @Test func checkedControlsStayReadableInDark() {
-    let dark = DSTheme.ronda.dark
+    let dark = DSTheme.rondello.dark
     #expect(dark.checkbox.check != dark.checkbox.on)
-    #expect(dark.control.knob == DSPalette.ronda.neutral.s0)
+    #expect(dark.control.knob == DSPalette.rondello.neutral.s0)
   }
 
   @Test func promoBannerTextStaysDarkOnYellowInBothAppearances() {
-    #expect(DSTheme.ronda.light.banner.promoFg == DSPalette.ronda.neutral.s900)
-    #expect(DSTheme.ronda.dark.banner.promoFg == DSPalette.ronda.neutral.s900)
+    #expect(DSTheme.rondello.light.banner.promoFg == DSPalette.rondello.neutral.s900)
+    #expect(DSTheme.rondello.dark.banner.promoFg == DSPalette.rondello.neutral.s900)
   }
 
   @Test func swappingPaletteRestylesEveryLayer() {
@@ -81,19 +81,19 @@ import Testing
     #expect(ocean.light.button.accent.bg == DSPalette.ocean.primary.s500)
     #expect(ocean.light.control.on == DSPalette.ocean.primary.s500)
     #expect(ocean.light.tag.metcon.bg == DSPalette.ocean.secondary.s400)
-    #expect(ocean.light.brand.primary != DSTheme.ronda.light.brand.primary)
+    #expect(ocean.light.brand.primary != DSTheme.rondello.light.brand.primary)
   }
 
   @Test func customSemanticMappingOverridesOneRole() {
-    let theme = DSTheme(palette: .ronda) { palette in
+    let theme = DSTheme(palette: .rondello) { palette in
       var colors = DSSemanticColors.light(palette)
       colors.brand.primary = palette.secondary.s500
       return colors
     }
-    #expect(theme.light.brand.primary == DSPalette.ronda.secondary.s500)
+    #expect(theme.light.brand.primary == DSPalette.rondello.secondary.s500)
     // Component aliases follow the semantic override.
-    #expect(theme.light.button.accent.bg == DSPalette.ronda.secondary.s500)
+    #expect(theme.light.button.accent.bg == DSPalette.rondello.secondary.s500)
     // Dark keeps the default mapping.
-    #expect(theme.dark == DSTheme.ronda.dark)
+    #expect(theme.dark == DSTheme.rondello.dark)
   }
 }

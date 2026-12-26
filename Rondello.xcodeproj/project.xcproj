@@ -17,12 +17,12 @@
     },
   ],
   "files": [
-    { "kind": "folder", "path": "RONDA", "target-membership": [ "RONDA" ] },
+    { "kind": "folder", "path": "Rondello", "target-membership": [ "Rondello" ] },
     {
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/RONDA.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/Rondello.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/Playbook.app", "id": "6BB9439F30D8A391000158F1", "type": "wrapper.application", "index": false },
       ],
     },
@@ -30,9 +30,9 @@
   ],
   "targets": [
     {
-      "name": "RONDA",
+      "name": "Rondello",
       "id": "000000000000000100000000",
-      "product": "Products/RONDA.app",
+      "product": "Products/Rondello.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
@@ -42,15 +42,13 @@
       "package-product-members": [
         {
           "package": "Packages",
-          "product-name": "DesignSystem",
-          "build-phase": { "build-phase": "frameworks" },
-        },
-        {
-          "package": "Packages",
           "product-name": "AppFeature",
           "build-phase": { "build-phase": "frameworks" },
-        },
-        {
+        }, {
+          "package": "Packages",
+          "product-name": "DesignSystem",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "package": "Packages",
           "product-name": "LiveDependencies",
           "build-phase": { "build-phase": "frameworks" },

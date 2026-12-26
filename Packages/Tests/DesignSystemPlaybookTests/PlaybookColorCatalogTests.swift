@@ -5,7 +5,7 @@ import Testing
 
 @Suite struct PlaybookColorCatalogTests {
   @Test func findsEveryColorTokenWithItsPath() {
-    let colors = DSTheme.ronda.light
+    let colors = DSTheme.rondello.light
     let entries = PlaybookColorCatalog.entries(of: colors)
     let paths = entries.map(\.path)
     #expect(paths.contains("bg/canvas"))
@@ -16,7 +16,7 @@ import Testing
   }
 
   @Test func groupsKeepDeclarationOrderAndSplitSemanticFromComponent() {
-    let groups = PlaybookColorCatalog.grouped(PlaybookColorCatalog.entries(of: DSTheme.ronda.light))
+    let groups = PlaybookColorCatalog.grouped(PlaybookColorCatalog.entries(of: DSTheme.rondello.light))
     #expect(groups.first?.group == "bg")
     let semantic = groups.filter { PlaybookColorCatalog.semanticGroups.contains($0.group) }.map(\.group)
     #expect(semantic == ["bg", "text", "border", "brand", "category", "state", "tint", "overlay"])
@@ -24,7 +24,7 @@ import Testing
   }
 
   @Test func paletteHasAllRampStops() {
-    let groups = PlaybookColorCatalog.grouped(PlaybookColorCatalog.entries(of: DSPalette.ronda))
+    let groups = PlaybookColorCatalog.grouped(PlaybookColorCatalog.entries(of: DSPalette.rondello))
     let counts = Dictionary(uniqueKeysWithValues: groups.map { ($0.group, $0.entries.count) })
     #expect(counts["primary"] == 10)
     #expect(counts["secondary"] == 10)

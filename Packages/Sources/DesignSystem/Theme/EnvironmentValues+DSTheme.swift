@@ -2,7 +2,7 @@ import SwiftUI
 
 public extension EnvironmentValues {
   /// The active design-system theme. Set it once at the root with `.designSystem(theme:appearance:)`.
-  @Entry var dsTheme: DSTheme = .ronda
+  @Entry var dsTheme: DSTheme = .rondello
 
   /// Tokens of the active theme for the current color scheme.
   /// Use when an API needs a concrete `Color` (shadows, `Canvas`, UIKit bridges):

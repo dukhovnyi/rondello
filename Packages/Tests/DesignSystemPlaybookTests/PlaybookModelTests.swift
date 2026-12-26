@@ -22,7 +22,7 @@ import Testing
 
   @Test func paletteDrivesTheme() {
     let model = PlaybookModel()
-    #expect(model.theme == .ronda)
+    #expect(model.theme == .rondello)
     model.palette = .ocean
     #expect(model.theme == DSTheme(palette: .ocean))
   }
@@ -38,7 +38,7 @@ import Testing
     #expect(model.hasCustomSettings)
     model.resetSettingsButtonTapped()
     #expect(!model.hasCustomSettings)
-    #expect(model.palette == .ronda)
+    #expect(model.palette == .rondello)
     #expect(model.appearance == .system)
     #expect(model.dynamicTypeSize == .large)
     #expect(!model.comparesAppearances)

@@ -36,11 +36,11 @@ public struct DSPalette: Sendable, Equatable {
 }
 
 public extension DSPalette {
-  /// RONDA brand palette, values from the Figma `Primitives` collection.
+  /// Rondello brand palette, values from the Figma `Primitives` collection.
   ///
   /// Stops marked `// code-only` are missing in Figma and were added to complete the ramp
   /// for dark mode. Add them to Figma or replace them when the Dark mode is designed.
-  static let ronda = DSPalette(
+  static let rondello = DSPalette(
     primary: DSColorRamp(hex: [
       0xFCEAE9, 0xF8CCCA, 0xF09A96, 0xE86A64, 0xE0443D,
       0xD7261E, 0xB81E17, 0x951812, 0x73130E, 0x4D0D09,
@@ -87,8 +87,8 @@ public extension DSPalette {
       0xE6FAF7, 0xC0F2EA, 0x8AE6D8, 0x55D9C5, 0x2CCDB5,
       0x14B39C, 0x0E917F, 0x0A6F61, 0x074D43, 0x042E28,
     ]),
-    success: DSPalette.ronda.success,
-    neutral: DSPalette.ronda.neutral,
+    success: DSPalette.rondello.success,
+    neutral: DSPalette.rondello.neutral,
     scrim: Color(hex: 0x141414)
   )
 }

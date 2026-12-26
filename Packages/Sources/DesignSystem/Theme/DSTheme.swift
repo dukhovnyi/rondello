@@ -9,7 +9,7 @@ import SwiftUI
 /// RootView().designSystem(theme: DSTheme(palette: .ocean))
 ///
 /// // Restyle one role without touching the palette:
-/// var theme = DSTheme(palette: .ronda) { palette in
+/// var theme = DSTheme(palette: .rondello) { palette in
 ///   var colors = DSSemanticColors.light(palette)
 ///   colors.brand.primary = palette.secondary.s500
 ///   return colors
@@ -37,6 +37,6 @@ public struct DSTheme: Sendable, Equatable {
 }
 
 public extension DSTheme {
-  /// Default RONDA theme.
-  static let ronda = DSTheme(palette: .ronda)
+  /// Default Rondello theme.
+  static let rondello = DSTheme(palette: .rondello)
 }

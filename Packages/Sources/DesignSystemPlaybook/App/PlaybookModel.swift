@@ -17,7 +17,7 @@ public final class PlaybookModel {
 
   public init(
     path: [PlaybookPage] = [],
-    palette: PlaybookPalette = .ronda,
+    palette: PlaybookPalette = .rondello,
     appearance: DSAppearance = .system,
     dynamicTypeSize: DynamicTypeSize = .large,
     comparesAppearances: Bool = false
@@ -33,7 +33,7 @@ public final class PlaybookModel {
 
   /// True when any setting differs from the defaults.
   public var hasCustomSettings: Bool {
-    palette != .ronda || appearance != .system || dynamicTypeSize != .large || comparesAppearances
+    palette != .rondello || appearance != .system || dynamicTypeSize != .large || comparesAppearances
   }
 
   public func pageTapped(_ page: PlaybookPage) {
@@ -49,7 +49,7 @@ public final class PlaybookModel {
   }
 
   public func resetSettingsButtonTapped() {
-    palette = .ronda
+    palette = .rondello
     appearance = .system
     dynamicTypeSize = .large
     comparesAppearances = false

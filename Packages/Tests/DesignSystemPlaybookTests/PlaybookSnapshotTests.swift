@@ -13,7 +13,7 @@ struct PlaybookSnapshotTests {
   private func page(
     _ page: PlaybookPage,
     scheme: ColorScheme,
-    palette: PlaybookPalette = .ronda,
+    palette: PlaybookPalette = .rondello,
     dynamicType: DynamicTypeSize = .large
   ) -> some View {
     PlaybookPageContent(page: page)

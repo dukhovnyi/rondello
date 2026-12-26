@@ -68,14 +68,14 @@ extension AppDatabase {
     AppDatabase {
       let directory = try directory()
       try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-      let url = directory.appending(path: "ronda.sqlite")
-      return try DatabasePool(path: url.path(percentEncoded: false), configuration: .ronda)
+      let url = directory.appending(path: "rondello.sqlite")
+      return try DatabasePool(path: url.path(percentEncoded: false), configuration: .rondello)
     }
   }
 
   /// A fresh, empty database that lives as long as this instance. For tests and previews.
   public static func inMemory() -> AppDatabase {
-    AppDatabase { try DatabaseQueue(configuration: .ronda) }
+    AppDatabase { try DatabaseQueue(configuration: .rondello) }
   }
 
   @Sendable public static func defaultDirectory() throws -> URL {
@@ -86,10 +86,10 @@ extension AppDatabase {
 }
 
 extension Configuration {
-  static var ronda: Configuration {
+  static var rondello: Configuration {
     var configuration = Configuration()
     configuration.foreignKeysEnabled = true
-    configuration.label = "RONDA"
+    configuration.label = "Rondello"
     return configuration
   }
 }

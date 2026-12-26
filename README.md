@@ -4,8 +4,6 @@ A native iOS app that builds functional-fitness workouts (strength, metcon and r
 for the equipment of a specific gym. Workouts are put together on the device from templates, rules and
 an exercise library, so the app works offline and needs no account.
 
-`RONDA` is the working name: the Xcode project, scheme and code use it. The name on the Home Screen is Rondello.
-
 **Status:** early prototype. The training content has not been reviewed by a coach yet.
 
 | Works now | Not built yet |
@@ -20,8 +18,8 @@ an exercise library, so the app works offline and needs no account.
 
 Requires Xcode 27 (the project uses the `project.xcproj` format). Supports iOS 17 and later.
 
-1. Open `RONDA.xcodeproj`. Xcode fetches the Swift packages and may ask you to trust their macros.
-2. Run the **RONDA** scheme for the app, or **Playbook** for the design-system catalog.
+1. Open `Rondello.xcodeproj`. Xcode fetches the Swift packages and may ask you to trust their macros.
+2. Run the **Rondello** scheme for the app, or **Playbook** for the design-system catalog.
 
 Run the tests from `Packages/`:
 
@@ -29,7 +27,7 @@ Run the tests from `Packages/`:
 xcodebuild test -scheme Packages-Package -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' -skipMacroValidation
 ```
 
-Use this device and OS: the snapshots were recorded on them. The `RONDA` scheme has no test action.
+Use this device and OS: the snapshots were recorded on them. The `Rondello` scheme has no test action.
 
 ## Architecture
 
@@ -38,7 +36,7 @@ in one local Swift package, `Packages/`, split into small targets.
 
 ```mermaid
 flowchart TD
-  App["RONDA app target"] --> AppFeature
+  App["Rondello app target"] --> AppFeature
   App --> Live["LiveDependencies → *ClientLive"]
   AppFeature --> Features["Onboarding · Gyms · Plan · Settings features"]
   Features --> Clients["*Client interfaces"]
@@ -54,7 +52,7 @@ flowchart TD
 
 | Layer | Targets | Responsibility |
 |---|---|---|
-| Composition root | `RONDA/` | `@main`; links the live clients |
+| Composition root | `Rondello/` | `@main`; links the live clients |
 | Navigation shell | `AppFeature` | App, tab and flow coordinators |
 | Features | `OnboardingFeature`, `GymsFeature`, `PlanFeature`, `SettingsFeature` | Views and their view models |
 | UI | `DesignSystem`, `EquipmentUI` | Tokens, components, equipment glyphs |
@@ -113,7 +111,7 @@ migrations. Each Playbook page, the catalog of design-system components, has sna
 ## Repository
 
 ```
-RONDA/          app entry point and icons
+Rondello/       app entry point and icons
 Playbook/       design-system catalog app
 Packages/       all modules and their tests
 docs/           product context, engine specification, training library notes (in Ukrainian)

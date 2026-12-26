@@ -1,13 +1,13 @@
 ---
 name: feature-scaffold
-description: Scaffold a new screen or feature end to end for the RONDA iOS app - ViewModel, View, coordinator wiring, client usage, previews and tests - following MVVM-C with Point-Free libraries. Use when the user asks to build, add or implement a screen, a flow, or a feature module (e.g. Equipment checklist, Metcon timer, Swap exercise).
+description: Scaffold a new screen or feature end to end for the Rondello iOS app - ViewModel, View, coordinator wiring, client usage, previews and tests - following MVVM-C with Point-Free libraries. Use when the user asks to build, add or implement a screen, a flow, or a feature module (e.g. Equipment checklist, Metcon timer, Swap exercise).
 argument-hint: "<Feature> <Screen>"
 ---
 
 # Scaffold a feature
 
 Input: feature module and screen name, e.g. `GymsFeature EquipmentChecklist`. If a Figma frame exists,
-read it first via the Figma MCP and follow `ronda-design-system`.
+read it first via the Figma MCP and follow `rondello-design-system`.
 
 ## Steps
 

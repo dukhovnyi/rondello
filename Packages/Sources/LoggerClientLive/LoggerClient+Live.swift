@@ -5,7 +5,7 @@ import os
 
 extension LoggerClient: DependencyKey {
   public static let liveValue: LoggerClient = {
-    let subsystem = Bundle.main.bundleIdentifier ?? "RONDA"
+    let subsystem = Bundle.main.bundleIdentifier ?? "Rondello"
     let loggers = LockIsolated<[LogCategory: Logger]>([:])
     return LoggerClient { entry in
       let logger = loggers.withValue { cache in

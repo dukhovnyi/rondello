@@ -1,6 +1,6 @@
 ---
 name: offline-first-persistence
-description: Offline-first storage rules for the RONDA iOS app - workout log drafts with autosave, never losing user data, local database behind dependency clients, schema migrations, and later sync to Supabase. Use when touching the workout journal, drafts, history/PRs, gyms storage, migrations, sync, or choosing persistence APIs.
+description: Offline-first storage rules for the Rondello iOS app - workout log drafts with autosave, never losing user data, local database behind dependency clients, schema migrations, and later sync to Supabase. Use when touching the workout journal, drafts, history/PRs, gyms storage, migrations, sync, or choosing persistence APIs.
 ---
 
 # Offline-first persistence

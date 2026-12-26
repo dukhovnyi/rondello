@@ -1,6 +1,6 @@
 ---
 name: swift-testing
-description: Testing conventions for the RONDA iOS app - Swift Testing for view models, coordinators and domain rules, swift-dependencies overrides, CustomDump diffs, controlled clocks/dates/UUIDs, snapshot tests for UI. Use when writing, fixing or reviewing tests, or when adding logic that needs tests.
+description: Testing conventions for the Rondello iOS app - Swift Testing for view models, coordinators and domain rules, swift-dependencies overrides, CustomDump diffs, controlled clocks/dates/UUIDs, snapshot tests for UI. Use when writing, fixing or reviewing tests, or when adding logic that needs tests.
 ---
 
 # Testing

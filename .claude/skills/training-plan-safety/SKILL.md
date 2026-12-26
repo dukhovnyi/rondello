@@ -1,6 +1,6 @@
 ---
 name: training-plan-safety
-description: Safety and correctness rules for training plan generation in the RONDA app - exercise library, equipment matching, template and slot based plan builder without LLM, validation and clamping, exercise substitution table, progression caps, return-after-a-break mode. Use for any work on plans, workouts, exercises, WOD formats, substitutions or progression.
+description: Safety and correctness rules for training plan generation in the Rondello app - exercise library, equipment matching, template and slot based plan builder without LLM, validation and clamping, exercise substitution table, progression caps, return-after-a-break mode. Use for any work on plans, workouts, exercises, WOD formats, substitutions or progression.
 ---
 
 # Training plan safety

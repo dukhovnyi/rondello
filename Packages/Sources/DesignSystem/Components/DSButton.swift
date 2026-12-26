@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Standard RONDA button: uppercase title and an optional trailing icon (arrow by default).
+/// Standard Rondello button: uppercase title and an optional trailing icon (arrow by default).
 ///
 /// ```swift
 /// DSButton("Continue") { model.continueButtonTapped() }

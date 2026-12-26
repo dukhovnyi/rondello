@@ -2,21 +2,21 @@ import DesignSystem
 
 /// Palettes the Playbook can switch between.
 public enum PlaybookPalette: String, CaseIterable, Identifiable, Sendable {
-  case ronda
+  case rondello
   case ocean
 
   public var id: Self { self }
 
   public var title: String {
     switch self {
-    case .ronda: "Rondello"
+    case .rondello: "Rondello"
     case .ocean: "Ocean"
     }
   }
 
   public var theme: DSTheme {
     switch self {
-    case .ronda: .ronda
+    case .rondello: .rondello
     case .ocean: Self.oceanTheme
     }
   }

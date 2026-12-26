@@ -1,6 +1,6 @@
 ---
 name: ios-architecture
-description: Clean Architecture + MVVM-C module map for the RONDA iOS app. Use when deciding where code belongs, adding an SPM target, editing Package.swift, reviewing imports between modules, or when a change crosses layers (feature, domain, data, app).
+description: Clean Architecture + MVVM-C module map for the Rondello iOS app. Use when deciding where code belongs, adding an SPM target, editing Package.swift, reviewing imports between modules, or when a change crosses layers (feature, domain, data, app).
 ---
 
 # iOS architecture: Clean Architecture + MVVM-C on SPM
@@ -14,7 +14,7 @@ previewed alone, and the persistence/backend choice can change without touching 
 App (Xcode target)          composition root: @main, live dependencies, entitlements
   └─ AppFeature             root coordinator, tab shell, deep-link routing
        └─ <X>Feature        Views + ViewModels + Coordinator of one flow
-            ├─ DesignSystem         RONDA tokens and components (UI only)
+            ├─ DesignSystem         Rondello tokens and components (UI only)
             ├─ <X>Client            dependency interfaces ("ports")
             ├─ Programming          pure domain engine (plan rules, substitutions, progression)
             └─ Models               entities and value types

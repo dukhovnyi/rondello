@@ -15,7 +15,7 @@ import SwiftUI
   var body: some Scene {
     WindowGroup {
       AppView(coordinator: coordinator)
-        .designSystem(theme: .ronda, appearance: .system)
+        .designSystem(theme: .rondello, appearance: .system)
     }
   }
 }

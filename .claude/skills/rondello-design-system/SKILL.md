@@ -1,9 +1,9 @@
 ---
-name: ronda-design-system
-description: RONDA design system for SwiftUI - three-layer color tokens (primitive, semantic, component), typography (Fraunces display, SF Pro UI, SF Pro Expanded Heavy metrics), spacing, radii, category glyphs and reusable components; and how to turn a Figma frame into SwiftUI. Use for any UI work, styling, new component, or implementing a screen from Figma.
+name: rondello-design-system
+description: Rondello design system for SwiftUI - three-layer color tokens (primitive, semantic, component), typography (Fraunces display, SF Pro UI, SF Pro Expanded Heavy metrics), spacing, radii, category glyphs and reusable components; and how to turn a Figma frame into SwiftUI. Use for any UI work, styling, new component, or implementing a screen from Figma.
 ---
 
-# RONDA design system in SwiftUI
+# Rondello design system in SwiftUI
 
 Source of truth: Figma file `j8nOyHmiruPngx6FZJaB4C` (variables collection `Color`, pages
 "DS / Foundations & Controls", "DS / Product components", "Screens — Light"). Notes: `docs/brand-and-figma-notes.md`.
@@ -91,4 +91,4 @@ The DesignSystem module does not import `Models`; it defines its own `DSCategory
 ## Brand guardrails
 
 - No "CrossFit"/"HYROX" in app name, icon, wordmark, or brand assets.
-- Logo: "RONDA" in Inter Black with a normal O; red ring as a separate mark.
+- Logo: "RONDELLO" in Inter Black with a normal O; red ring as a separate mark.

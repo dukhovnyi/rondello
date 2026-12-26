@@ -35,5 +35,5 @@ public struct AppView: View {
 
 #Preview {
   AppView(coordinator: AppCoordinator(appVersion: "1.0"))
-    .designSystem(theme: .ronda, appearance: .system)
+    .designSystem(theme: .rondello, appearance: .system)
 }

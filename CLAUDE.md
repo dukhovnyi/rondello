@@ -1,4 +1,4 @@
-# RONDA — iOS app (working name)
+# Rondello — iOS app
 
 Native iOS app that builds functional-fitness programs (strength + metcon + race-style engine work)
 for the equipment of a specific gym. Solo project. Product decisions live in `docs/Project context.md`;
@@ -20,7 +20,7 @@ do not contradict them without saying so explicitly.
 | New screen or feature end to end | `feature-scaffold` |
 | Navigation, flows, sheets, alerts, deep links | `coordinator-navigation` |
 | Any side effect: API, DB, clock, UUID, StoreKit, analytics | `dependency-clients` |
-| UI, colors, fonts, components, Figma → SwiftUI | `ronda-design-system` |
+| UI, colors, fonts, components, Figma → SwiftUI | `rondello-design-system` |
 | Writing or fixing tests | `swift-testing` |
 | Local storage, workout log, drafts, sync, migrations | `offline-first-persistence` |
 | Plan generation, exercise library, templates, substitutions, progression | `training-plan-safety` |

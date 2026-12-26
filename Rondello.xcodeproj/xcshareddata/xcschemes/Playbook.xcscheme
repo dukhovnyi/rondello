@@ -17,7 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "6BB9439E30D8A391000158F1"
                BuildableName = "Playbook.app"
-               ReferencedContainer = "container:RONDA.xcodeproj">
+               ReferencedContainer = "container:Rondello.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -46,7 +46,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "6BB9439E30D8A391000158F1"
             BuildableName = "Playbook.app"
-            ReferencedContainer = "container:RONDA.xcodeproj">
+            ReferencedContainer = "container:Rondello.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -62,7 +62,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "6BB9439E30D8A391000158F1"
             BuildableName = "Playbook.app"
-            ReferencedContainer = "container:RONDA.xcodeproj">
+            ReferencedContainer = "container:Rondello.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

@@ -38,7 +38,7 @@ public struct DSButtonStyle: ButtonStyle {
 }
 
 public extension ButtonStyle where Self == DSButtonStyle {
-  /// RONDA button style.
+  /// Rondello button style.
   static func ds(_ variant: DSButtonStyle.Variant = .primary, size: DSButtonStyle.Size = .large) -> DSButtonStyle {
     DSButtonStyle(variant, size: size)
   }

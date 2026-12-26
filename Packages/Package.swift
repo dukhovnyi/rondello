@@ -407,7 +407,7 @@ let package = Package(
         .product(name: "Dependencies", package: "swift-dependencies"),
       ]
     ),
-    // Component catalog for the Playbook app (and the snapshot tests). Never linked by the RONDA app.
+    // Component catalog for the Playbook app (and the snapshot tests). Never linked by the Rondello app.
     .target(
       name: "DesignSystemPlaybook",
       dependencies: ["DesignSystem"]
