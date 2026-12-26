@@ -27,7 +27,8 @@ recording the decision in the decision log.
    ≤ 1 s via `\.continuousClock`, and flushed immediately on `scenePhase` → `.inactive`/`.background`.
 3. **Resume.** On launch, if an unfinished draft exists, offer to resume it. Never discard a draft silently.
 4. **Writes are atomic.** Finishing a workout (draft → logged workout + PR updates) is one transaction.
-5. **No destructive migrations.** Migrations are additive and versioned; each one has a test that opens a
+5. **No destructive migrations.** Until the first release there is one migration, `v1`, edited in place
+   (delete the app after a schema change). From the first release on, migrations are additive and versioned; each one has a test that opens a
    fixture DB from the previous version and asserts no rows were lost.
 6. **Deletion is explicit.** User-initiated deletes are soft deletes (`deletedAt`) first, purged later;
    sync never hard-deletes local rows that haven't been confirmed on the server.

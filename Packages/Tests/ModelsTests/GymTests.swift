@@ -25,14 +25,14 @@ struct GymTests {
     }
   }
 
-  @Test func onlyRetiredTemplatesAreNotOffered() {
-    #expect(Set(GymTemplate.allCases).subtracting(GymTemplate.choices) == [.hotelOrHome, .empty])
+  @Test func onlyTheEmptyTemplateIsNotOffered() {
+    #expect(Set(GymTemplate.allCases).subtracting(GymTemplate.choices) == [.empty])
   }
 
   /// Stored in the database: a changed value would turn saved gyms into `.empty`.
   @Test func templateRawValuesAreStable() {
     #expect(GymTemplate.allCases.map(\.rawValue) == [
-      "functionalBox", "raceReady", "commercialGym", "hotel", "home", "outdoors", "hotelOrHome", "empty",
+      "functionalBox", "raceReady", "commercialGym", "hotel", "home", "outdoors", "empty",
     ])
   }
 
@@ -41,7 +41,7 @@ struct GymTests {
   }
 
   @Test func newGymStartsWithTemplateEquipment() {
-    #expect(Gym.mock(template: .hotelOrHome).equipment == GymTemplate.hotelOrHome.equipment)
+    #expect(Gym.mock(template: .hotel).equipment == GymTemplate.hotel.equipment)
   }
 
   @Test func reapplyingSameTemplateKeepsManualTicks() {

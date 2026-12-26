@@ -93,7 +93,7 @@ The same input and seed always give the same workout.
 | Exercises are picked on the day, after the check-in | The workout reflects how the person feels today and the gym they are in |
 | Training content is one versioned JSON file in the app | Content is separate from code and can later be updated without a release |
 | Every built workout passes a validator | A bug in the rules must not reach the user as an unsafe plan |
-| GRDB (SQLite) for storage | Explicit, tested migrations; each write is one transaction |
+| GRDB (SQLite) for storage | Explicit versioned schema; each write is one transaction |
 | Offline first; progress is saved after every tap | Losing a workout log is the worst failure for this app |
 | A database that fails to open is an error, never a temporary in-memory store | Writes that silently vanish would lose data |
 | Gyms, workouts and the user profile use client-made UUIDs, soft deletion and a sync state | Sync can be added later without rebuilding these tables |
@@ -106,7 +106,7 @@ The same input and seed always give the same workout.
 ## Tests
 
 Swift Testing covers the engine, view models, coordinators, live clients (on an in-memory database) and
-migrations. Each Playbook page, the catalog of design-system components, has snapshot tests in light and dark.
+the database schema. Each Playbook page, the catalog of design-system components, has snapshot tests in light and dark.
 
 ## Repository
 

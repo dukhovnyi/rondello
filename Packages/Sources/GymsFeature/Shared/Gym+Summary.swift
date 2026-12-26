@@ -20,7 +20,7 @@ extension GymTemplate {
   var shortTitle: LocalizedStringKey? {
     switch self {
     case .raceReady: "Race-ready"
-    case .functionalBox, .commercialGym, .hotel, .home, .outdoors, .hotelOrHome: title
+    case .functionalBox, .commercialGym, .hotel, .home, .outdoors: title
     case .empty: nil
     }
   }

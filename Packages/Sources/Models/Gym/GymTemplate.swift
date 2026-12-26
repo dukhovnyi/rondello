@@ -1,5 +1,5 @@
 /// Kind of gym: decides which equipment is ticked at first. The user adjusts it in the checklist afterwards.
-/// Raw values are persisted: never rename or remove a case.
+/// Raw values are persisted: after the first release never rename or remove a case.
 public enum GymTemplate: String, CaseIterable, Codable, Sendable {
   case functionalBox
   case raceReady
@@ -7,8 +7,6 @@ public enum GymTemplate: String, CaseIterable, Codable, Sendable {
   case hotel
   case home
   case outdoors
-  /// Not offered any more; gyms saved before hotel and home were split still have it.
-  case hotelOrHome
   /// Not offered to the user; the base for gyms whose equipment is set in code.
   case empty
 
@@ -46,8 +44,6 @@ public enum GymTemplate: String, CaseIterable, Codable, Sendable {
       [.runningRoute, .jumpRope, .dumbbells, .freeWall, .resistanceBands]
     case .outdoors:
       [.runningRoute, .pullUpBar]
-    case .hotelOrHome:
-      [.dumbbells, .bench, .resistanceBands, .jumpRope]
     case .empty:
       []
     }

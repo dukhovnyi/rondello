@@ -86,8 +86,10 @@ struct AddGymModelTests {
     #expect(saved.value?.equipment == existing.equipment)
   }
 
-  @Test func editingAGymOfARetiredTypeKeepsItsEquipment() async {
-    let existing = Gym.mock(template: .hotelOrHome)
+  @Test func editingAGymOfATypeNotOfferedKeepsItsEquipment() async {
+    var gym = Gym.mock(template: .empty)
+    gym.equipment = [.dumbbells, .bench]
+    let existing = gym
     let saved = LockIsolated<Gym?>(nil)
     let model = withDependencies {
       $0.gymClient.saveGym = { gym in

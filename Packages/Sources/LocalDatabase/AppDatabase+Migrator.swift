@@ -2,19 +2,20 @@ import GRDB
 
 extension AppDatabase {
   /// Versioned schema history. Rules (see the `offline-first-persistence` skill):
-  /// - Never edit or reorder a registered migration once it shipped; add a new one.
+  /// - Until the first release `v1` is edited in place: there is nothing to migrate from.
+  /// - Never edit or reorder a migration once it shipped; add a new one.
   /// - Migrations are additive. No `eraseDatabaseOnSchemaChange`, ever.
   /// - Every synced row has `id` (client UUID), `updatedAt`, `deletedAt`, `syncState`.
   /// - Each new migration gets a test in `LocalDatabaseTests` that migrates a database
   ///   holding rows from the previous version and checks nothing was lost.
   public static var migrator: DatabaseMigrator {
     var migrator = DatabaseMigrator()
-    migrator.registerMigration(Migration.v1_user) { db in
+    migrator.registerMigration(Migration.v1) { db in
       try db.create(table: Table.userProfile) { t in
         t.primaryKey("id", .text)
         t.column("displayName", .text)
         t.column("unitSystem", .text).notNull()
-        t.column("homeGymID", .text)  // becomes a reference once the gym table exists
+        t.column("homeGymID", .text)
         t.column("createdAt", .datetime).notNull()
         t.column("updatedAt", .datetime).notNull()
         t.column("deletedAt", .datetime)
@@ -39,9 +40,7 @@ extension AppDatabase {
         t.column("appVersion", .text).notNull()
         t.column("previousAppVersion", .text)
       }
-    }
 
-    migrator.registerMigration(Migration.v2_trainingProfileAndGyms) { db in
       // One row per user, written step by step during onboarding.
       try db.create(table: Table.trainingProfile) { t in
         t.primaryKey("userID", .text)
@@ -53,6 +52,7 @@ extension AppDatabase {
         t.column("sessionMinutes", .integer).notNull()
         t.column("preferredDays", .jsonText).notNull().defaults(to: "[]")
         t.column("limitationAreas", .jsonText).notNull().defaults(to: "[]")
+        t.column("shoulderOverheadOnly", .boolean).notNull().defaults(to: false)
         t.column("limitationNotes", .text).notNull().defaults(to: "")
         t.column("gobletSquatKg", .double)
         t.column("row500mSeconds", .integer)
@@ -78,9 +78,7 @@ extension AppDatabase {
         t.column("equipment", .text).notNull()
         t.primaryKey(["gymID", "equipment"])
       }
-    }
 
-    migrator.registerMigration(Migration.v3_gymChoice) { db in
       // When the user last chose to train at each gym. Kept outside `gym`, so choosing a gym
       // is not an edit of it. Device-local, never synced.
       try db.create(table: Table.gymChoice) { t in
@@ -88,9 +86,7 @@ extension AppDatabase {
           .references(Table.gym, onDelete: .cascade)
         t.column("chosenAt", .datetime).notNull()
       }
-    }
 
-    migrator.registerMigration(Migration.v4_workout) { db in
       // One row per started session. What was built is a JSON snapshot, so later content or
       // equipment changes never alter it. `gymID` is not a reference: the log outlives the gym.
       try db.create(table: Table.workout) { t in
@@ -100,6 +96,8 @@ extension AppDatabase {
         t.column("endedAt", .datetime)
         t.column("activity", .jsonText).notNull()
         t.column("checkIn", .jsonText).notNull()
+        // JSON of `WorkoutProgress`: which parts are done or skipped.
+        t.column("progress", .jsonText).notNull().defaults(to: "{}")
         t.column("liked", .boolean)
         t.column("note", .text).notNull().defaults(to: "")
         t.column("updatedAt", .datetime).notNull()
@@ -107,30 +105,11 @@ extension AppDatabase {
         t.column("syncState", .text).notNull().defaults(to: SyncState.pending.rawValue)
       }
     }
-
-    migrator.registerMigration(Migration.v5_shoulderLimit) { db in
-      // False is the stricter answer, so saved profiles keep what they had.
-      try db.alter(table: Table.trainingProfile) { t in
-        t.add(column: "shoulderOverheadOnly", .boolean).notNull().defaults(to: false)
-      }
-    }
-
-    migrator.registerMigration(Migration.v6_workoutProgress) { db in
-      // JSON of `WorkoutProgress`: which parts are done or skipped. Older workouts have no marks.
-      try db.alter(table: Table.workout) { t in
-        t.add(column: "progress", .jsonText).notNull().defaults(to: "{}")
-      }
-    }
     return migrator
   }
 
   public enum Migration {
-    public static let v1_user = "v1_user"
-    public static let v2_trainingProfileAndGyms = "v2_trainingProfileAndGyms"
-    public static let v3_gymChoice = "v3_gymChoice"
-    public static let v4_workout = "v4_workout"
-    public static let v5_shoulderLimit = "v5_shoulderLimit"
-    public static let v6_workoutProgress = "v6_workoutProgress"
+    public static let v1 = "v1"
   }
 
   public enum Table {

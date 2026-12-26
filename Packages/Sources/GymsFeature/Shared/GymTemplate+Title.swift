@@ -10,7 +10,6 @@ extension GymTemplate {
     case .hotel: "Hotel"
     case .home: "Home"
     case .outdoors: "Outdoors"
-    case .hotelOrHome: "Hotel or home"
     case .empty: "Start empty"
     }
   }
@@ -24,7 +23,6 @@ extension GymTemplate {
     case .hotel: "Pre-ticked for a hotel gym. Untick what's missing."
     case .home: "Pre-ticked for a home gym. Untick what's missing."
     case .outdoors: "Pre-ticked for training outdoors. Untick what's missing."
-    case .hotelOrHome: "Pre-ticked for a hotel or home gym. Untick what's missing."
     case .empty: "Tick what you have."
     }
   }
