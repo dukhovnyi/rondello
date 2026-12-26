@@ -79,12 +79,21 @@ extension PlanClient: DependencyKey {
           return workout
         }
       },
-      finishWorkout: { id, endedAt in
+      saveProgress: { id, progress in
+        @Dependency(\.date.now) var now
+        try await database.write { [now] db in
+          var record = try record(id, in: db)
+          try record.setProgress(progress)
+          try save(&record, at: now, in: db)
+        }
+      },
+      finishWorkout: { workout, endedAt in
         @Dependency(\.calendar) var calendar
         return try await database.write { [calendar] db in
-          var record = try record(id, in: db)
+          var record = try record(workout.id, in: db)
           guard record.isActive(at: endedAt, calendar: calendar) else { throw PlanClientError.closed }
           record.endedAt = max(endedAt, record.startedAt)
+          try record.setProgress(workout.progress)
           try save(&record, at: endedAt, in: db)
           return try record.workout()
         }

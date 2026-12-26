@@ -58,7 +58,7 @@ struct PlanClientLiveTests {
   @Test func onlyOneStartADay() async throws {
     let workout = try await start()
     await #expect(throws: PlanClientError.alreadyStarted) { try await start() }
-    _ = try await client.finishWorkout(workout.id, noon.addingTimeInterval(3600))
+    _ = try await client.finishWorkout(workout, noon.addingTimeInterval(3600))
     await #expect(throws: PlanClientError.alreadyStarted) { try await start() }
     await #expect(throws: PlanClientError.alreadyStarted) { try await client.startRecoveryWalk(.good) }
 
@@ -93,15 +93,48 @@ struct PlanClientLiveTests {
   @Test func finishStoresTheEndOnce() async throws {
     let workout = try await start()
     let end = noon.addingTimeInterval(50 * 60)
-    #expect(try await client.finishWorkout(workout.id, end).endedAt == end)
+    #expect(try await client.finishWorkout(workout, end).endedAt == end)
     #expect(try await client.latestWorkout()?.endedAt == end)
-    await #expect(throws: PlanClientError.closed) { try await client.finishWorkout(workout.id, end) }
+    await #expect(throws: PlanClientError.closed) { try await client.finishWorkout(workout, end) }
+  }
+
+  @Test func progressIsStoredAndTheWorkoutStaysAsBuilt() async throws {
+    var workout = try await start()
+    workout.progress = WorkoutProgress(marks: [0: .done, 1: .skipped])
+    try await client.saveProgress(workout.id, workout.progress)
+    // A new client on the same database, as after a restart.
+    let reopened = try await PlanClient.live(database: database).latestWorkout()
+    expectNoDifference(reopened, workout)
+
+    try await client.saveProgress(workout.id, WorkoutProgress())
+    #expect(try await client.latestWorkout()?.progress == WorkoutProgress())
+  }
+
+  @Test func finishStoresTheProgressToo() async throws {
+    var workout = try await start()
+    workout.progress[0] = .done
+    _ = try await client.finishWorkout(workout, noon.addingTimeInterval(3000))
+    #expect(try await client.latestWorkout()?.progress[0] == .done)
+  }
+
+  @Test func cancelledStartHasNoProgress() async throws {
+    let workout = try await start()
+    try await client.cancelWorkout(workout.id)
+    await #expect(throws: PlanClientError.closed) {
+      try await client.saveProgress(workout.id, WorkoutProgress(marks: [0: .done]))
+    }
+  }
+
+  @Test func unreadableProgressDoesNotHideTheWorkout() async throws {
+    let workout = try await start()
+    try await database.write { try $0.execute(sql: #"UPDATE workout SET progress = '{"0":"paused"}'"#) }
+    #expect(try await client.latestWorkout() == workout)
   }
 
   @Test func cannotFinishAfterMidnight() async throws {
     let workout = try await start()
     await #expect(throws: PlanClientError.closed) {
-      try await client.finishWorkout(workout.id, .mockNow.addingTimeInterval(86_400))
+      try await client.finishWorkout(workout, .mockNow.addingTimeInterval(86_400))
     }
     #expect(try await client.latestWorkout()?.endedAt == nil)
   }
@@ -113,7 +146,7 @@ struct PlanClientLiveTests {
     await #expect(throws: PlanClientError.alreadyStarted) {
       try await at(late.addingTimeInterval(2 * 3600)) { try await start() }
     }
-    _ = try await client.finishWorkout(workout.id, late.addingTimeInterval(2.5 * 3600))
+    _ = try await client.finishWorkout(workout, late.addingTimeInterval(2.5 * 3600))
     _ = try await at(late.addingTimeInterval(2.6 * 3600)) { try await start() }
   }
 

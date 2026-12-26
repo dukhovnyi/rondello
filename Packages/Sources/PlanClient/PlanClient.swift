@@ -23,8 +23,12 @@ public struct PlanClient: Sendable {
     @Sendable (_ profile: TrainingProfile, _ gym: Gym, _ checkIn: CheckIn) async throws -> WorkoutStart
   /// Uses the day's start, like a workout. Throws `PlanClientError.alreadyStarted` too.
   public var startRecoveryWalk: @Sendable (_ checkIn: CheckIn) async throws -> Workout
+  /// Stores what is done and skipped, also when the session has just closed on its own.
+  /// Throws `PlanClientError.closed` if the start was cancelled.
+  public var saveProgress: @Sendable (_ id: Workout.ID, _ progress: WorkoutProgress) async throws -> Void
+  /// Stores the end together with the workout's progress.
   /// Throws `PlanClientError.closed` when the session is not active any more.
-  public var finishWorkout: @Sendable (_ id: Workout.ID, _ endedAt: Date) async throws -> Workout
+  public var finishWorkout: @Sendable (_ workout: Workout, _ endedAt: Date) async throws -> Workout
   /// Undoes an accidental start. Throws `PlanClientError.closed` once `Workout.cancelWindow` has passed.
   public var cancelWorkout: @Sendable (_ id: Workout.ID) async throws -> Void
   public var saveReview: @Sendable (_ id: Workout.ID, _ review: WorkoutReview) async throws -> Void
@@ -58,6 +62,7 @@ extension PlanClient: TestDependencyKey {
         latest.withValue { [workout] in $0 = workout }
         return workout
       },
+      saveProgress: { _, progress in latest.withValue { $0?.progress = progress } },
       finishWorkout: { _, endedAt in
         latest.withValue {
           var workout = $0 ?? .preview

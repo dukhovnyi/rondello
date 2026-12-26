@@ -9,11 +9,12 @@ extension Workout {
     checkIn: CheckIn = .good,
     startedAt: Date = .mockNow,
     endedAt: Date? = nil,
-    review: WorkoutReview? = nil
+    review: WorkoutReview? = nil,
+    progress: WorkoutProgress = WorkoutProgress()
   ) -> Self {
     Workout(
       id: ID(id), activity: activity, gymID: Gym.mock().id, checkIn: checkIn, startedAt: startedAt,
-      endedAt: endedAt, review: review
+      endedAt: endedAt, review: review, progress: progress
     )
   }
 }

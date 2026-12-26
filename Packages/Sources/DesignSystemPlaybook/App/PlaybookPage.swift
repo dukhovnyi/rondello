@@ -11,7 +11,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
   // Feedback
   case banner, tag
   // Content
-  case card, heroCard, featuredCard, checklistRow, listRow, iconRow, glyphItem, glyphRow, glyphLabel, glyphHero, numberedStep
+  case card, heroCard, workoutHero, sessionRow, featuredCard, checklistRow, listRow, iconRow, glyphItem, glyphRow, glyphLabel, glyphHero, numberedStep
   case avatar, categoryGlyph, logo
   // Navigation
   case tabBar, weekCalendar
@@ -25,7 +25,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .chip, .equipmentTile, .toggleSwitch, .checkbox, .radio: .selection
     case .textField, .progressHeader: .inputs
     case .banner, .tag: .feedback
-    case .card, .heroCard, .featuredCard, .checklistRow, .listRow, .iconRow, .glyphItem, .glyphRow,
+    case .card, .heroCard, .workoutHero, .sessionRow, .featuredCard, .checklistRow, .listRow, .iconRow, .glyphItem, .glyphRow,
       .glyphLabel, .glyphHero, .numberedStep, .avatar, .categoryGlyph, .logo:
       .content
     case .tabBar, .weekCalendar: .navigation
@@ -51,6 +51,8 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .tag: "Tag"
     case .card: "Card"
     case .heroCard: "Hero Card"
+    case .workoutHero: "Workout Hero"
+    case .sessionRow: "Session Row"
     case .featuredCard: "Featured Card"
     case .iconRow: "Icon Row"
     case .glyphItem: "Glyph Item"
@@ -88,6 +90,8 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .tag: "DSTag"
     case .card: "DSCard"
     case .heroCard: "DSHeroCard"
+    case .workoutHero: "DSWorkoutHero"
+    case .sessionRow: "DSSessionRow"
     case .featuredCard: "DSFeaturedCard"
     case .iconRow: "DSIconRow"
     case .glyphItem: "DSGlyphItem"
@@ -124,6 +128,8 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .tag: "tag"
     case .card: "rectangle.on.rectangle"
     case .heroCard: "sparkles.rectangle.stack"
+    case .workoutHero: "timer"
+    case .sessionRow: "checkmark.circle"
     case .featuredCard: "star.square"
     case .iconRow: "list.bullet"
     case .glyphItem: "square.grid.2x2"

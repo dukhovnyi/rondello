@@ -24,6 +24,8 @@ public struct Workout: Identifiable, Hashable, Codable, Sendable {
   /// `nil` when the user never tapped Finish.
   public var endedAt: Date?
   public var review: WorkoutReview?
+  /// Empty for a walk.
+  public var progress: WorkoutProgress
 
   public init(
     id: ID,
@@ -32,7 +34,8 @@ public struct Workout: Identifiable, Hashable, Codable, Sendable {
     checkIn: CheckIn,
     startedAt: Date,
     endedAt: Date? = nil,
-    review: WorkoutReview? = nil
+    review: WorkoutReview? = nil,
+    progress: WorkoutProgress = WorkoutProgress()
   ) {
     self.id = id
     self.activity = activity
@@ -41,6 +44,7 @@ public struct Workout: Identifiable, Hashable, Codable, Sendable {
     self.startedAt = startedAt
     self.endedAt = endedAt
     self.review = review
+    self.progress = progress
   }
 
   /// `nil` when the user never tapped Finish.

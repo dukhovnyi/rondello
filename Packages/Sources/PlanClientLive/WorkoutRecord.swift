@@ -19,6 +19,8 @@ struct WorkoutRecord: Codable, Equatable, Sendable, FetchableRecord, Persistable
   var activity: String
   /// JSON of `CheckIn`.
   var checkIn: String
+  /// JSON of `WorkoutProgress.marks`.
+  var progress: String
   var liked: Bool?
   var note: String
   var updatedAt: Date
@@ -40,6 +42,7 @@ extension WorkoutRecord {
       endedAt: workout.endedAt,
       activity: try Self.json(workout.activity),
       checkIn: try Self.json(workout.checkIn),
+      progress: try Self.json(workout.progress.marks),
       liked: workout.review?.liked,
       note: workout.review?.note ?? "",
       updatedAt: updatedAt,
@@ -57,8 +60,19 @@ extension WorkoutRecord {
       checkIn: try decoder.decode(CheckIn.self, from: Data(checkIn.utf8)),
       startedAt: startedAt,
       endedAt: endedAt,
-      review: liked == nil && note.isEmpty ? nil : WorkoutReview(liked: liked, note: note)
+      review: liked == nil && note.isEmpty ? nil : WorkoutReview(liked: liked, note: note),
+      progress: decodedProgress
     )
+  }
+
+  mutating func setProgress(_ progress: WorkoutProgress) throws {
+    self.progress = try Self.json(progress.marks)
+  }
+
+  /// Marks this build cannot read must not hide the workout itself.
+  private var decodedProgress: WorkoutProgress {
+    let marks = try? JSONDecoder().decode([Int: WorkoutProgress.Mark].self, from: Data(progress.utf8))
+    return WorkoutProgress(marks: marks ?? [:])
   }
 
   /// The same rule as `Workout.isActive`, without decoding the snapshot.

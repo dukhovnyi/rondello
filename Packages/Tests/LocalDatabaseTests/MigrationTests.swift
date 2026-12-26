@@ -128,6 +128,28 @@ struct MigrationTests {
     #expect(rows == [#"["shoulder"]"#, "0", "w1"])
   }
 
+  @Test func v6KeepsWorkoutsWithoutMarks() throws {
+    let writer = try DatabaseQueue()
+    try AppDatabase.migrator.migrate(writer, upTo: AppDatabase.Migration.v5_shoulderLimit)
+    try writer.write { db in
+      try db.execute(sql: """
+        INSERT INTO workout (id, startedAt, activity, checkIn, note, updatedAt)
+          VALUES ('w1', 0, '{"a":1}', '{}', 'Good', 0);
+        """)
+    }
+
+    try AppDatabase.migrator.migrate(writer)
+
+    let rows = try writer.read { db in
+      try [
+        String.fetchOne(db, sql: "SELECT activity FROM workout WHERE id = 'w1'"),
+        String.fetchOne(db, sql: "SELECT note FROM workout"),
+        String.fetchOne(db, sql: "SELECT progress FROM workout"),
+      ]
+    }
+    #expect(rows == [#"{"a":1}"#, "Good", "{}"])
+  }
+
   @Test func deletingGymDeletesItsEquipment() throws {
     let writer = try AppDatabase.inMemory().writer()
     let remaining = try writer.write { db in

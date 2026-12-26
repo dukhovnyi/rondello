@@ -16,7 +16,12 @@ struct MainTabView: View {
       }
       if coordinator.isTabBarVisible {
         DSTabBar(
-          items: MainTab.allCases.map { DSTabItem(id: $0, title: $0.title, systemImage: $0.systemImage) },
+          items: MainTab.allCases.map {
+            DSTabItem(
+              id: $0, title: $0.title, systemImage: $0.systemImage,
+              status: coordinator.showsLiveDot(on: $0) ? "Workout in progress" : nil
+            )
+          },
           selection: coordinator.selectedTab
         ) { coordinator.tabTapped($0) }
       }

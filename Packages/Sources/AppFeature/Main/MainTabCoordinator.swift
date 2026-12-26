@@ -27,6 +27,11 @@ public final class MainTabCoordinator: HashableObject {
     }
   }
 
+  /// Reminds that a workout is going on while another tab is open.
+  public func showsLiveDot(on tab: MainTab) -> Bool {
+    tab == .today && selectedTab != .today && today.root.isWorkoutActive
+  }
+
   public func tabTapped(_ tab: MainTab) {
     selectedTab = tab
   }

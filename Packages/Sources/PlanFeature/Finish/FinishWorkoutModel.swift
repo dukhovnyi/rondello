@@ -37,7 +37,7 @@ public final class FinishWorkoutModel: HashableObject, Identifiable {
     isSaving = true
     defer { isSaving = false }
     do {
-      onFinished(try await planClient.finishWorkout(workout.id, endedAt))
+      onFinished(try await planClient.finishWorkout(workout, endedAt))
     } catch PlanClientError.closed {
       await onOutdated()
     } catch {

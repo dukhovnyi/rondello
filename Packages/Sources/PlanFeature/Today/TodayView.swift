@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// Header of Figma `11 Today` (date, title, profile button, gym switcher) and the state of the day:
-/// no gym yet (`11b`), ready to start (`11d`), in progress (`11h`, `11m`) or done (`11j`).
+/// no gym yet (`11b`), ready to start (`11d`), in progress (`11h.1`–`11h.3`, `11m.1`) or done (`11j`).
 public struct TodayView: View {
   @Bindable var model: TodayModel
   @Environment(\.scenePhase) private var scenePhase
@@ -28,6 +28,16 @@ public struct TodayView: View {
     // Long workouts scroll: keep them from showing through the status bar.
     .safeAreaInset(edge: .top, spacing: 0) {
       Color.clear.frame(height: 0).background(Color.ds.bg.canvas)
+    }
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      if case let .active(workout) = model.content {
+        TodayFinishBar(
+          workout: workout,
+          canCancel: model.canCancelStart,
+          onFinish: { model.finishWorkoutButtonTapped() },
+          onCancelStart: { model.cancelStartButtonTapped() }
+        )
+      }
     }
     .task(id: scenePhase) {
       guard scenePhase == .active else { return }
@@ -95,10 +105,12 @@ public struct TodayView: View {
     case let .active(workout):
       TodayActiveView(
         workout: workout,
-        canCancel: model.canCancelStart,
+        progressSaveFailed: model.progressSaveFailed,
         onPart: { model.workoutPartTapped($0) },
-        onFinish: { model.finishWorkoutButtonTapped() },
-        onCancelStart: { model.cancelStartButtonTapped() }
+        onToggleDone: { part in Task { await model.partDoneToggled(part) } },
+        onSkip: { part in Task { await model.skipPartButtonTapped(part) } },
+        onResumeSkipped: { part in Task { await model.skippedPartTapped(part) } },
+        onRetrySave: { Task { await model.retrySavingProgressButtonTapped() } }
       )
       resetButton
     case let .done(workout):

@@ -29,6 +29,11 @@ public enum WorkoutPart: Hashable, Sendable {
     }
   }
 
+  var category: TrainingCategory? {
+    guard case let .block(block) = self else { return nil }
+    return block.category
+  }
+
   /// How to do the part as a whole.
   var instructions: String? {
     guard case let .block(block) = self else { return nil }
@@ -50,5 +55,12 @@ public enum WorkoutPart: Hashable, Sendable {
       }
       return notes
     }
+  }
+}
+
+extension WorkoutPlan {
+  /// Every card in order. The index of a card is its part in `WorkoutProgress`.
+  public var parts: [WorkoutPart] {
+    [.warmUp(warmUp)] + blocks.map(WorkoutPart.block) + [.coolDown(coolDown)]
   }
 }

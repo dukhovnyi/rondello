@@ -114,6 +114,13 @@ extension AppDatabase {
         t.add(column: "shoulderOverheadOnly", .boolean).notNull().defaults(to: false)
       }
     }
+
+    migrator.registerMigration(Migration.v6_workoutProgress) { db in
+      // JSON of `WorkoutProgress`: which parts are done or skipped. Older workouts have no marks.
+      try db.alter(table: Table.workout) { t in
+        t.add(column: "progress", .jsonText).notNull().defaults(to: "{}")
+      }
+    }
     return migrator
   }
 
@@ -123,6 +130,7 @@ extension AppDatabase {
     public static let v3_gymChoice = "v3_gymChoice"
     public static let v4_workout = "v4_workout"
     public static let v5_shoulderLimit = "v5_shoulderLimit"
+    public static let v6_workoutProgress = "v6_workoutProgress"
   }
 
   public enum Table {

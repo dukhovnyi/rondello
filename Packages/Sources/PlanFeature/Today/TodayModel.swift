@@ -46,6 +46,11 @@ public final class TodayModel: HashableObject {
   public private(set) var nextSession: SessionPreview?
   /// The most recent started session, of any day.
   public private(set) var latestWorkout: Workout?
+  /// What the device has stored. Differs from `latestWorkout` until a tap is saved.
+  private var savedProgress = WorkoutProgress()
+  private var isSavingProgress = false
+  /// The last save failed. The marks stay on screen and are saved with the next tap, retry or Finish.
+  public private(set) var progressSaveFailed = false
   /// Exists while today's workout can be rated.
   public private(set) var review: WorkoutReviewModel?
   public var destination: Destination?
@@ -95,9 +100,13 @@ public final class TodayModel: HashableObject {
     return latestWorkout.canCancel(at: date)
   }
 
+  /// Also drives the dot on the Today tab.
+  public var isWorkoutActive: Bool { content.is(\.active) }
+
   /// Runs whenever the screen appears or the app becomes active, so the date is never yesterday's.
   public func refresh() async {
     date = now
+    let progressBefore = latestWorkout?.progress
     do {
       plannedGymID = try await userClient.fetchUser()?.homeGymID
       trainingProfile = try await userClient.fetchTrainingProfile()
@@ -106,7 +115,7 @@ public final class TodayModel: HashableObject {
       let latest = try await planClient.latestWorkout()
       isLoaded = true
       loadFailed = false
-      show(latest)
+      show(latest, progressBefore: progressBefore)
     } catch is CancellationError {
       return
     } catch {
@@ -200,6 +209,53 @@ public final class TodayModel: HashableObject {
     destination = .part(model)
   }
 
+  /// "Block done" on the current part, and the circle of any other one: a second tap removes the mark.
+  public func partDoneToggled(_ part: Int) async {
+    await mark(part, latestWorkout?.progress[part] == .done ? nil : .done)
+  }
+
+  public func skipPartButtonTapped(_ part: Int) async {
+    await mark(part, .skipped)
+  }
+
+  /// A skipped part becomes the current one again.
+  public func skippedPartTapped(_ part: Int) async {
+    await mark(part, nil)
+  }
+
+  public func retrySavingProgressButtonTapped() async {
+    await saveProgress()
+  }
+
+  private func mark(_ part: Int, _ mark: WorkoutProgress.Mark?) async {
+    guard isWorkoutActive, let plan = latestWorkout?.plan, plan.parts.indices.contains(part) else { return }
+    latestWorkout?.progress[part] = mark
+    await saveProgress()
+  }
+
+  /// One save at a time, so quick taps are stored in order; the last one always wins.
+  private func saveProgress() async {
+    guard !isSavingProgress else { return }
+    isSavingProgress = true
+    defer { isSavingProgress = false }
+    while let workout = latestWorkout, workout.progress != savedProgress {
+      do {
+        try await planClient.saveProgress(workout.id, workout.progress)
+        savedProgress = workout.progress
+        progressSaveFailed = false
+      } catch PlanClientError.closed {
+        // The start was cancelled: there is nothing left to mark.
+        savedProgress = workout.progress
+        await refresh()
+        return
+      } catch {
+        logger.error("Saving workout progress failed: \(error)", category: .persistence)
+        progressSaveFailed = true
+        return
+      }
+    }
+  }
+
   public func cancelStartButtonTapped() {
     alert = .confirmCancelStart
   }
@@ -227,7 +283,17 @@ public final class TodayModel: HashableObject {
     await refresh()
   }
 
-  private func show(_ workout: Workout?) {
+  /// - Parameter progressBefore: the marks when loading began. Marks made since, or not saved yet,
+  ///   are newer than what was loaded.
+  private func show(_ workout: Workout?, progressBefore: WorkoutProgress? = nil) {
+    var workout = workout
+    if let shown = latestWorkout, let progressBefore, shown.id == workout?.id, workout?.endedAt == nil,
+      shown.progress != savedProgress || shown.progress != progressBefore {
+      workout?.progress = shown.progress
+    } else {
+      savedProgress = workout?.progress ?? WorkoutProgress()
+      progressSaveFailed = false
+    }
     latestWorkout = workout
     guard case let .done(workout) = content, workout.plan != nil else {
       review = nil

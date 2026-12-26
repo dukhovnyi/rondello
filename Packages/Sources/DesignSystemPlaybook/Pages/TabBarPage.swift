@@ -20,6 +20,13 @@ struct TabBarPage: View {
         ForEach(items) { item in
           DSTabBar(items: items, selection: item.id) { _ in }
         }
+        DSTabBar(
+          items: [
+            DSTabItem(id: 0, title: "Today", systemImage: "bolt", status: "Workout in progress"),
+            DSTabItem(id: 1, title: "Plan", systemImage: "calendar"),
+          ],
+          selection: 1
+        ) { _ in }
       }
     }
   }

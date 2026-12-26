@@ -42,6 +42,14 @@ public struct DSTabBar<ID: Hashable>: View {
         Image(systemName: item.systemImage)
           .font(.system(size: 20, weight: .medium))
           .frame(width: 24, height: 24)
+          .overlay(alignment: .topTrailing) {
+            if item.status != nil {
+              Circle()
+                .fill(Color.ds.brand.primary)
+                .frame(width: 8, height: 8)
+                .offset(x: 4, y: -1)
+            }
+          }
         Text(item.title)
           .font(.system(size: 10, weight: .semibold))
           .tracking(1.6)
@@ -64,6 +72,7 @@ public struct DSTabBar<ID: Hashable>: View {
     }
     .buttonStyle(.plain)
     .accessibilityLabel(Text(item.title))
+    .accessibilityValue(item.status.map { Text($0) } ?? Text(verbatim: ""))
     .accessibilityAddTraits(isActive ? .isSelected : [])
     // The label is a fixed size, like the system tab bar: long-press shows it large instead.
     .accessibilityShowsLargeContentViewer {
