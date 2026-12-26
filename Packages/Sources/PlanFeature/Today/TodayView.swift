@@ -2,16 +2,46 @@ import DesignSystem
 import SwiftUI
 
 /// Header of Figma `11 Today` (date, title, profile button, gym switcher) and the state of the day:
-/// no gym yet (`11b`), ready to start (`11d`), in progress (`11h.1`–`11h.3`, `11m.1`) or done (`11j`).
+/// no gym yet (`11b`), ready to start (`11d`), in progress (`11h.1`–`11h.3`, `11m.1`, `11r`) or done (`11p`, `11s`).
 public struct TodayView: View {
   @Bindable var model: TodayModel
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var isVisible = false
+  @State private var isKeyboardShown = false
+  @State private var reviewHeight: CGFloat = 0
 
   public init(model: TodayModel) {
     self.model = model
   }
 
   public var body: some View {
+    ScrollViewReader { proxy in
+      screen
+        // The card grows with the note and after Edit: keep Done in sight, above the keyboard.
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+          showReview(proxy)
+        }
+        .onChange(of: reviewHeight) {
+          if isKeyboardShown || model.review?.showsDone == true { showReview(proxy) }
+        }
+        // Done appears with the first answer, maybe behind the pinned button.
+        .onChange(of: model.review?.showsDone) {
+          if model.review?.showsDone == true { showReview(proxy) }
+        }
+    }
+    .onAppear { isVisible = true }
+    .onDisappear { isVisible = false }
+  }
+
+  private func showReview(_ proxy: ScrollViewProxy) {
+    guard isVisible, model.review?.isFolded == false else { return }
+    withAnimation(reduceMotion ? nil : .snappy) {
+      proxy.scrollTo(WorkoutReviewView.scrollID, anchor: .bottom)
+    }
+  }
+
+  private var screen: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: CGFloat.ds.spacing.m) {
         header
@@ -37,7 +67,18 @@ public struct TodayView: View {
           onFinish: { model.finishWorkoutButtonTapped() },
           onCancelStart: { model.cancelStartButtonTapped() }
         )
+      } else if model.canTrainAgain, !isKeyboardShown {
+        // While the note is typed there is no room for the button.
+        TodayBottomBar {
+          DSButton("Train again", variant: .outline, trailingSystemImage: nil) { model.trainAgainButtonTapped() }
+        }
       }
+    }
+    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+      isKeyboardShown = true
+    }
+    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+      isKeyboardShown = false
     }
     .task(id: scenePhase) {
       guard scenePhase == .active else { return }
@@ -105,6 +146,7 @@ public struct TodayView: View {
     case let .active(workout):
       TodayActiveView(
         workout: workout,
+        isSecondToday: model.earlierSession != nil,
         progressSaveFailed: model.progressSaveFailed,
         onPart: { model.workoutPartTapped($0) },
         onToggleDone: { part in Task { await model.partDoneToggled(part) } },
@@ -114,7 +156,17 @@ public struct TodayView: View {
       )
       resetButton
     case let .done(workout):
-      TodayDoneView(workout: workout, review: model.review, onPart: { model.workoutPartTapped($0) })
+      if let earlier = model.earlierSession {
+        TodayTwoDoneView(
+          sessions: [earlier, workout], review: model.review,
+          onReviewResized: { reviewHeight = $0 }, onSession: { model.doneSessionTapped($0) }
+        )
+      } else {
+        TodayDoneView(
+          workout: workout, review: model.review,
+          onReviewResized: { reviewHeight = $0 }, onPart: { model.workoutPartTapped($0) }
+        )
+      }
       resetButton
     }
   }

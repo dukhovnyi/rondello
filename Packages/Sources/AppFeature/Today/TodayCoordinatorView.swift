@@ -25,6 +25,7 @@ struct TodayCoordinatorView: View {
     case let .profile(path): ProfilePathView(path: path)
     case let .addGym(model): AddGymView(model: model)
     case let .equipment(model): EquipmentChecklistView(model: model)
+    case let .workout(workout): WorkoutRecordView(workout: workout, isActive: false)
     case let .baselineTests(model): BaselineTestsView(model: model, mode: .editing)
     }
   }

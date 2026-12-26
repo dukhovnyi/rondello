@@ -27,6 +27,14 @@ extension PlanClient: DependencyKey {
       latestWorkout: {
         try await database.read { try history(in: $0, limit: 5).first }
       },
+      earlierSession: { workout in
+        @Dependency(\.calendar) var calendar
+        return try await database.read { [calendar] db in
+          try history(in: db, limit: 10).first {
+            $0.startedAt < workout.startedAt && calendar.isDate($0.startedAt, inSameDayAs: workout.startedAt)
+          }
+        }
+      },
       workouts: {
         try await database.read { try history(in: $0, limit: nil) }
       },
@@ -35,33 +43,10 @@ extension PlanClient: DependencyKey {
         return try engine().forecast(profile: profile, equipment: gym.equipment, history: history, dates: dates)
       },
       startWorkout: { profile, gym, checkIn in
-        @Dependency(\.date.now) var now
-        @Dependency(\.calendar) var calendar
-        @Dependency(\.uuid) var uuid
-        let engine = try engine()
-        let id = Workout.ID(uuid())
-        // Reading the history, building and saving are one transaction: one start per day holds.
-        return try await database.write { [now, calendar] db in
-          try requireNoStart(on: now, calendar: calendar, in: db)
-          let request = WorkoutRequest(
-            profile: profile,
-            equipment: gym.equipment,
-            checkIn: checkIn,
-            history: try history(in: db),
-            now: now,
-            seed: seed(from: id.rawValue)
-          )
-          switch engine.build(request, onInvalid: report) {
-          case let .rest(reason):
-            return .restAdvised(reason)
-          case let .workout(plan):
-            let workout = Workout(
-              id: id, activity: .training(plan), gymID: gym.id, checkIn: checkIn, startedAt: now
-            )
-            try WorkoutRecord(workout, updatedAt: now).insert(db)
-            return .started(workout)
-          }
-        }
+        try await start(isSecond: false, profile: profile, gym: gym, checkIn: checkIn, engine: engine(), in: database)
+      },
+      startSecondWorkout: { profile, gym, checkIn in
+        try await start(isSecond: true, profile: profile, gym: gym, checkIn: checkIn, engine: engine(), in: database)
       },
       startRecoveryWalk: { checkIn in
         @Dependency(\.date.now) var now
@@ -74,7 +59,8 @@ extension PlanClient: DependencyKey {
           startedAt: now
         )
         return try await database.write { [now, calendar] db in
-          try requireNoStart(on: now, calendar: calendar, in: db)
+          guard try finishedStarts(on: now, calendar: calendar, in: db) < Workout.maxPerDay
+          else { throw PlanClientError.alreadyStarted }
           try WorkoutRecord(workout, updatedAt: now).insert(db)
           return workout
         }
@@ -158,7 +144,7 @@ private var notDeleted: QueryInterfaceRequest<WorkoutRecord> {
     .order(WorkoutRecord.Columns.startedAt.desc)
 }
 
-/// Sessions that use up the start of this day: started today, or still open after midnight.
+/// Sessions that count for this day: started today, or still open after midnight.
 private func blockingStarts(on date: Date, calendar: Calendar, in db: Database) throws -> [WorkoutRecord] {
   let since = calendar.startOfDay(for: date).addingTimeInterval(-Workout.minimumOpenTime)
   return try notDeleted.filter(WorkoutRecord.Columns.startedAt >= since).fetchAll(db).filter {
@@ -166,8 +152,52 @@ private func blockingStarts(on date: Date, calendar: Calendar, in db: Database) 
   }
 }
 
-private func requireNoStart(on date: Date, calendar: Calendar, in db: Database) throws {
-  guard try blockingStarts(on: date, calendar: calendar, in: db).isEmpty else { throw PlanClientError.alreadyStarted }
+/// How many sessions of this day are over. Throws `alreadyStarted` while one is open.
+private func finishedStarts(on date: Date, calendar: Calendar, in db: Database) throws -> Int {
+  let starts = try blockingStarts(on: date, calendar: calendar, in: db)
+  guard !starts.contains(where: { $0.isActive(at: date, calendar: calendar) })
+  else { throw PlanClientError.alreadyStarted }
+  return starts.count
+}
+
+private func start(
+  isSecond: Bool,
+  profile: TrainingProfile,
+  gym: Gym,
+  checkIn: CheckIn,
+  engine: WorkoutEngine,
+  in database: AppDatabase
+) async throws -> WorkoutStart {
+  @Dependency(\.date.now) var now
+  @Dependency(\.calendar) var calendar
+  @Dependency(\.uuid) var uuid
+  let id = Workout.ID(uuid())
+  // Counting the day's sessions, building and saving are one transaction, so the limit holds.
+  return try await database.write { [now, calendar] db in
+    guard try finishedStarts(on: now, calendar: calendar, in: db) == (isSecond ? 1 : 0)
+    else { throw PlanClientError.alreadyStarted }
+    let history = try history(in: db)
+    let earlierToday = isSecond ? history.first { calendar.isDate($0.startedAt, inSameDayAs: now) } : nil
+    // Written by a newer build: without knowing what it was, a second one is not safe to build.
+    if isSecond, earlierToday == nil { throw PlanClientError.alreadyStarted }
+    let request = WorkoutRequest(
+      profile: profile,
+      equipment: gym.equipment,
+      checkIn: checkIn,
+      history: history,
+      earlierToday: earlierToday,
+      now: now,
+      seed: seed(from: id.rawValue)
+    )
+    switch engine.build(request, onInvalid: report) {
+    case let .rest(reason):
+      return .restAdvised(reason)
+    case let .workout(plan):
+      let workout = Workout(id: id, activity: .training(plan), gymID: gym.id, checkIn: checkIn, startedAt: now)
+      try WorkoutRecord(workout, updatedAt: now).insert(db)
+      return .started(workout)
+    }
+  }
 }
 
 private func record(_ id: Workout.ID, in db: Database) throws -> WorkoutRecord {

@@ -7,6 +7,7 @@ import SwiftUI
 /// every part in the order of the plan, with the current one open. Finish is pinned below, in `TodayFinishBar`.
 struct TodayActiveView: View {
   let workout: Workout
+  var isSecondToday = false
   let progressSaveFailed: Bool
   let onPart: (WorkoutPart) -> Void
   let onToggleDone: (Int) -> Void
@@ -72,9 +73,7 @@ struct TodayActiveView: View {
       VStack(spacing: 0) {
         ForEach(parts.indices, id: \.self) { index in
           if index != parts.indices.first {
-            Rectangle()
-              .fill(Color.ds.border.default)
-              .frame(height: CGFloat.ds.border.hairline)
+            ListDivider()
           }
           row(parts[index], index: index, isCurrent: index == current)
           if index == current {
@@ -111,6 +110,7 @@ struct TodayActiveView: View {
   }
 
   private func summary(of plan: WorkoutPlan) -> String {
+    if isSecondToday { return String(localized: "\(plan.minutes) min · second today") }
     if plan.mode == .light { return String(localized: "\(plan.minutes) min · short and easy for today") }
     if workout.checkIn.feeling == .okay { return String(localized: "\(plan.minutes) min · eased for today") }
     if plan.mode == .returning { return String(localized: "\(plan.minutes) min · easing back in") }

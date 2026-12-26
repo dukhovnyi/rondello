@@ -35,6 +35,14 @@ struct TodayCoordinatorTests {
     #expect(profile.state == .loaded(.mock, .mock))
   }
 
+  @Test func doneSessionOpensOnce() {
+    let coordinator = TodayCoordinator()
+    let workout = Workout.mock(endedAt: .mockNow)
+    coordinator.root.doneSessionTapped(workout)
+    coordinator.root.doneSessionTapped(workout)
+    #expect(coordinator.path == [.workout(workout)])
+  }
+
   @Test func doubleTapPushesProfileOnce() {
     let coordinator = TodayCoordinator()
     coordinator.root.profileButtonTapped()

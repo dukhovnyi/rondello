@@ -14,6 +14,13 @@ struct HeroCardPage: View {
         title: "Ready to build your first week",
         message: "We use your goal, schedule and Box Poblenou equipment."
       )
+      DSHeroCard(
+        eyebrow: "Monday, 15 Dec",
+        title: "Strength & Metcon",
+        message: "18:05 – 18:52 · 47 min",
+        messageSystemImage: "clock",
+        mark: .init(systemImage: "hand.thumbsup", accessibilityLabel: "You liked this workout")
+      )
     }
   }
 }

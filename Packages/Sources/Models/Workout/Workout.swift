@@ -12,6 +12,8 @@ public struct Workout: Identifiable, Hashable, Codable, Sendable {
 
   /// A session closes on its own at midnight, but never sooner than this after its start.
   public static let minimumOpenTime: TimeInterval = 3 * 60 * 60
+  /// One full session and, after a warning, a light one.
+  public static let maxPerDay = 2
   /// How long an accidental start can be undone.
   public static let cancelWindow: TimeInterval = 10 * 60
 

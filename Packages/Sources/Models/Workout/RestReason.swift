@@ -6,6 +6,8 @@ public enum RestReason: String, CaseIterable, Codable, Sendable {
   case headache
   /// Return mode allows only a few sessions a week at first.
   case weeklyLimit
+  /// Return mode builds one workout a day.
+  case easingBackIn
 
   public var allowsWalk: Bool { self != .warningSign }
 }

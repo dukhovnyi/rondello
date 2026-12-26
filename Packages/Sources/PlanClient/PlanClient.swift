@@ -11,6 +11,8 @@ public struct PlanClient: Sendable {
   public var nextSession: @Sendable (_ profile: TrainingProfile, _ gym: Gym) async throws -> SessionPreview
   /// The most recent started session, finished or not.
   public var latestWorkout: @Sendable () async throws -> Workout?
+  /// The session started earlier on the same day as this one.
+  public var earlierSession: @Sendable (_ workout: Workout) async throws -> Workout?
   /// Every started session, newest first.
   public var workouts: @Sendable () async throws -> [Workout]
   /// What the sessions on these dates (oldest first) will be if the user trains on each of them in this gym.
@@ -18,10 +20,14 @@ public struct PlanClient: Sendable {
   public var forecast:
     @Sendable (_ profile: TrainingProfile, _ gym: Gym, _ dates: [Date]) async throws -> [SessionPreview?]
   /// Builds today's workout and stores it, or advises to rest (nothing is stored then).
-  /// Throws `PlanClientError.alreadyStarted` on a second start in a day.
+  /// Throws `PlanClientError.alreadyStarted` when anything was started today.
   public var startWorkout:
     @Sendable (_ profile: TrainingProfile, _ gym: Gym, _ checkIn: CheckIn) async throws -> WorkoutStart
-  /// Uses the day's start, like a workout. Throws `PlanClientError.alreadyStarted` too.
+  /// A short, light workout after today's first session is finished; only advises to rest in return mode.
+  /// Throws `PlanClientError.alreadyStarted` unless exactly one session was started today and it is over.
+  public var startSecondWorkout:
+    @Sendable (_ profile: TrainingProfile, _ gym: Gym, _ checkIn: CheckIn) async throws -> WorkoutStart
+  /// The day's first or second session. Throws `PlanClientError.alreadyStarted` when there is no room for it.
   public var startRecoveryWalk: @Sendable (_ checkIn: CheckIn) async throws -> Workout
   /// Stores what is done and skipped, also when the session has just closed on its own.
   /// Throws `PlanClientError.closed` if the start was cancelled.
@@ -34,7 +40,7 @@ public struct PlanClient: Sendable {
   public var saveReview: @Sendable (_ id: Workout.ID, _ review: WorkoutReview) async throws -> Void
   /// How to do these movements. Ones that are not in the library any more are left out.
   public var movementInfo: @Sendable (_ items: [WorkoutItem]) async throws -> [WorkoutItem: MovementInfo]
-  /// Development only: forgets today's start, so another workout can be built.
+  /// Development only: forgets today's sessions, so another workout can be built.
   public var resetToday: @Sendable () async throws -> Void
 }
 
@@ -43,10 +49,12 @@ extension PlanClient: TestDependencyKey {
 
   public static var previewValue: PlanClient {
     let latest = LockIsolated<Workout?>(nil)
+    let earlier = LockIsolated<Workout?>(nil)
     return PlanClient(
       nextSession: { _, _ in .preview },
       latestWorkout: { latest.value },
-      workouts: { latest.value.map { [$0] } ?? [] },
+      earlierSession: { _ in earlier.value },
+      workouts: { [latest.value, earlier.value].compactMap(\.self) },
       forecast: { _, _, dates in dates.map { _ in .preview } },
       startWorkout: { _, gym, checkIn in
         if let reason = checkIn.restReason { return .restAdvised(reason) }
@@ -56,9 +64,19 @@ extension PlanClient: TestDependencyKey {
         latest.withValue { [workout] in $0 = workout }
         return .started(workout)
       },
+      startSecondWorkout: { _, gym, checkIn in
+        if let reason = checkIn.restReason { return .restAdvised(reason) }
+        var workout = Workout.preview
+        workout.gymID = gym.id
+        workout.checkIn = checkIn
+        earlier.setValue(latest.value)
+        latest.withValue { [workout] in $0 = workout }
+        return .started(workout)
+      },
       startRecoveryWalk: { _ in
         var workout = Workout.preview
         workout.activity = .recoveryWalk(minutes: 20)
+        earlier.setValue(latest.value)
         latest.withValue { [workout] in $0 = workout }
         return workout
       },
@@ -71,7 +89,10 @@ extension PlanClient: TestDependencyKey {
           return workout
         }
       },
-      cancelWorkout: { _ in latest.setValue(nil) },
+      cancelWorkout: { _ in
+        latest.setValue(earlier.value)
+        earlier.setValue(nil)
+      },
       saveReview: { _, review in latest.withValue { $0?.review = review } },
       movementInfo: { items in
         items.reduce(into: [:]) { info, item in
@@ -89,7 +110,10 @@ extension PlanClient: TestDependencyKey {
           )
         }
       },
-      resetToday: { latest.setValue(nil) }
+      resetToday: {
+        latest.setValue(nil)
+        earlier.setValue(nil)
+      }
     )
   }
 }

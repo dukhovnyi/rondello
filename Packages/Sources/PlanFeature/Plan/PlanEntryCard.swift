@@ -26,9 +26,13 @@ struct PlanEntryCard: View {
           }
         }
         .frame(minHeight: 22)
-        Text(verbatim: title)
-          .dsTextStyle(.bodyLSemibold)
-          .foregroundStyle(isDone ? Color.ds.text.secondary : Color.ds.text.primary)
+        HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds.spacing.s) {
+          Text(verbatim: title)
+            .dsTextStyle(.bodyLSemibold)
+            .foregroundStyle(isDone ? Color.ds.text.secondary : Color.ds.text.primary)
+          Spacer(minLength: 0)
+          reviewMarks
+        }
         if let detail {
           Text(verbatim: detail)
             .dsTextStyle(.bodyS)
@@ -58,6 +62,22 @@ struct PlanEntryCard: View {
           .dsTextStyle(.bodyS)
           .foregroundStyle(Color.ds.text.secondary)
       }
+    }
+  }
+
+  /// Only good news and "there is something to read": a workout the user didn't like has no thumb here.
+  @ViewBuilder private var reviewMarks: some View {
+    if case let .started(workout, isActive: false) = entry.content, let review = workout.review {
+      HStack(spacing: CGFloat.ds.spacing.s) {
+        if review.liked == true {
+          Image(systemName: "hand.thumbsup").accessibilityLabel(Text("You liked it"))
+        }
+        if review.hasNote {
+          Image(systemName: "doc.text").accessibilityLabel(Text("Has your note"))
+        }
+      }
+      .font(.system(.callout, weight: .medium))
+      .foregroundStyle(Color.ds.text.primary)
     }
   }
 

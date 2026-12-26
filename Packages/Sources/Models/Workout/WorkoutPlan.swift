@@ -2,7 +2,7 @@
 public struct WorkoutPlan: Hashable, Codable, Sendable {
   public enum Mode: String, Codable, Sendable {
     case standard
-    /// Short and easy, because the user does not feel great.
+    /// Short and easy, because the user does not feel great or has already trained today.
     case light
     /// Coming back after a break.
     case returning

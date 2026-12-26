@@ -11,7 +11,7 @@ struct TodayFinishBar: View {
   let onCancelStart: () -> Void
 
   var body: some View {
-    VStack(spacing: 0) {
+    TodayBottomBar(bottomPadding: canCancel ? CGFloat.ds.spacing.xs : CGFloat.ds.spacing.m) {
       if let plan = workout.plan {
         let hasBlocksLeft = workout.progress.currentPart(of: plan.parts.count) != nil
         DSButton(
@@ -33,15 +33,6 @@ struct TodayFinishBar: View {
         }
         .buttonStyle(.plain)
       }
-    }
-    .padding(.horizontal, CGFloat.ds.spacing.margin)
-    .padding(.top, CGFloat.ds.spacing.m)
-    .padding(.bottom, canCancel ? CGFloat.ds.spacing.xs : CGFloat.ds.spacing.m)
-    .background(Color.ds.bg.canvas)
-    .overlay(alignment: .top) {
-      Rectangle()
-        .fill(Color.ds.border.default)
-        .frame(height: CGFloat.ds.border.hairline)
     }
   }
 }

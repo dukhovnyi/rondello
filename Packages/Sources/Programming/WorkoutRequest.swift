@@ -8,6 +8,8 @@ public struct WorkoutRequest: Sendable {
   public var checkIn: CheckIn
   /// Past sessions, in any order.
   public var history: [Workout]
+  /// The session already done today, also part of `history`. The next one can only be light.
+  public var earlierToday: Workout?
   public var now: Date
   public var seed: UInt64
 
@@ -16,6 +18,7 @@ public struct WorkoutRequest: Sendable {
     equipment: Set<Equipment>,
     checkIn: CheckIn,
     history: [Workout] = [],
+    earlierToday: Workout? = nil,
     now: Date,
     seed: UInt64
   ) {
@@ -23,6 +26,7 @@ public struct WorkoutRequest: Sendable {
     self.equipment = equipment
     self.checkIn = checkIn
     self.history = history
+    self.earlierToday = earlierToday
     self.now = now
     self.seed = seed
   }

@@ -21,9 +21,9 @@ struct CheckInRestView: View {
           .disabled(model.isStarting)
         DSButton("Rest today", variant: .outline, trailingSystemImage: nil) { model.restButtonTapped() }
       } else {
-        DSButton("Skip today's workout", trailingSystemImage: nil) { model.restButtonTapped() }
+        DSButton(model.session == .workout ? "Skip today's workout" : "Rest today", trailingSystemImage: nil) { model.restButtonTapped() }
       }
-      if reason != .weeklyLimit {
+      if reason == .warningSign || reason == .headache {
         DSButton("Change my answer", variant: .ghost, trailingSystemImage: nil) { model.changeAnswerButtonTapped() }
       }
     }
@@ -33,7 +33,7 @@ struct CheckInRestView: View {
   private var title: LocalizedStringKey {
     switch reason {
     case .warningSign: "No training today"
-    case .headache, .weeklyLimit: "Better to rest today"
+    case .headache, .weeklyLimit, .easingBackIn: "Better to rest today"
     }
   }
 
@@ -45,9 +45,11 @@ struct CheckInRestView: View {
       emergency services. Rondello can't tell what causes it; a doctor can.
       """
     case .headache:
-      "Rest, or take an easy walk outside. A walk counts as today's session. If the headache is sudden or strong, talk to a doctor."
+      "Rest, or take an easy walk outside. A walk counts as a session. If the headache is sudden or strong, talk to a doctor."
     case .weeklyLimit:
       "You're easing back in, so the first weeks have up to 3 workouts in 7 days. An easy walk is fine."
+    case .easingBackIn:
+      "In your first weeks back we build one workout a day. An easy walk is fine."
     }
   }
 }

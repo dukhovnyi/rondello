@@ -43,6 +43,7 @@ struct MainTabCoordinatorTests {
       $0.userClient.fetchUser = { .mock }
       $0.userClient.fetchTrainingProfile = { .mock }
       $0.planClient.nextSession = { _, _ in .mock }
+      $0.planClient.earlierSession = { _ in nil }
       $0.planClient.latestWorkout = { .mock(startedAt: .mockNow, endedAt: endedAt) }
     } operation: {
       MainTabCoordinator()

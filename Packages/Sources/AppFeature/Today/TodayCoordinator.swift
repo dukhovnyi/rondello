@@ -17,6 +17,7 @@ public final class TodayCoordinator: HashableObject, @MainActor ProfileShowing {
     case addGym(AddGymModel)
     case equipment(EquipmentChecklistModel)
     case baselineTests(BaselineTestsModel)
+    case workout(Workout)
   }
 
   public let root: TodayModel
@@ -33,8 +34,14 @@ public final class TodayCoordinator: HashableObject, @MainActor ProfileShowing {
     root = TodayModel()
     root.onProfile = { [weak self] in self?.showProfile() }
     root.onChooseGym = { [weak self] in self?.showChooseGym(selected: $0, planned: $1) }
+    root.onWorkout = { [weak self] in self?.showWorkout($0) }
     root.onAddGym = { [weak self] in self?.showAddGym() }
     root.onBaselineTests = { [weak self] in self?.showBaselineTests(for: $0) }
+  }
+
+  private func showWorkout(_ workout: Workout) {
+    guard path.isEmpty else { return }
+    path.append(.workout(workout))
   }
 
   private func showAddGym() {

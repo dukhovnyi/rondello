@@ -15,6 +15,7 @@ struct CheckInModelTests {
   let sent = LockIsolated<[CheckIn]>([])
 
   private func model(
+    session: CheckInModel.Session = .workout,
     _ override: (inout DependencyValues) -> Void = { _ in }
   ) -> CheckInModel {
     withDependencies {
@@ -26,7 +27,7 @@ struct CheckInModelTests {
       }
       override(&$0)
     } operation: {
-      CheckInModel(gymID: Gym.mock().id)
+      CheckInModel(gymID: Gym.mock().id, session: session)
     }
   }
 
@@ -91,6 +92,49 @@ struct CheckInModelTests {
     #expect(model.step == .rest(.headache))
     await model.walkButtonTapped()
     #expect(started.value == walk)
+  }
+
+  @Test func secondWorkoutWarnsThenAsksTheUsualQuestions() async {
+    let easy = Workout.mock(id: UUID(201))
+    let model = model(session: .easyWorkout) { $0.planClient.startSecondWorkout = { _, _, _ in .started(easy) } }
+    let started = LockIsolated<Workout?>(nil)
+    model.onStarted = { started.setValue($0) }
+    #expect(model.step == .trainAgain)
+    model.trainAgainButtonTapped()
+    #expect(model.step == .feeling)
+    await model.feelingTapped(.good)
+    #expect(started.value == easy)
+    #expect(sent.value.isEmpty)
+  }
+
+  @Test func restingInsteadOfASecondWorkoutClosesTheSheet() {
+    let model = model(session: .easyWorkout)
+    let closed = LockIsolated(false)
+    model.onClose = { closed.setValue(true) }
+    model.restButtonTapped()
+    #expect(closed.value)
+  }
+
+  @Test func secondWalkIsStoppedByAWarningSign() async {
+    let answers = LockIsolated<[CheckIn]>([])
+    let model = model(session: .walk) {
+      $0.planClient.startRecoveryWalk = { checkIn in
+        answers.withValue { $0.append(checkIn) }
+        return .mock(activity: .recoveryWalk(minutes: 20))
+      }
+    }
+    model.onStarted = { _ in }
+    model.trainAgainButtonTapped()
+    await model.feelingTapped(.okay)
+    model.warningSignTapped(.dizziness)
+    await model.buildButtonTapped()
+    #expect(model.step == .rest(.warningSign))
+    #expect(answers.value.isEmpty)
+
+    model.changeAnswerButtonTapped()
+    model.warningSignTapped(.dizziness)
+    await model.buildButtonTapped()
+    #expect(answers.value == [CheckIn(feeling: .okay)])
   }
 
   @Test func weeklyLimitIsExplained() async {

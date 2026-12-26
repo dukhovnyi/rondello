@@ -10,7 +10,7 @@ struct CheckInDetailsView: View {
   var body: some View {
     DSStepScreen(
       title: "What's off?",
-      subtitle: "Pick all that apply. Only today's workout changes.",
+      subtitle: model.session == .workout ? "Pick all that apply. Only today's workout changes." : "Pick all that apply.",
       titleStyle: .display3
     ) {
       DSSectionLabel("In general")
@@ -39,16 +39,31 @@ struct CheckInDetailsView: View {
       }
       DSBanner("What changes today", message: change)
     } footer: {
-      DSButton(model.checkIn.restReason == nil ? "Build my workout" : "Continue") { Task { await model.buildButtonTapped() } }
+      DSButton(continueTitle) { Task { await model.buildButtonTapped() } }
         .disabled(model.isStarting)
       DSButton("Back", variant: .ghost, trailingSystemImage: nil) { model.backButtonTapped() }
         .disabled(model.isStarting)
     }
   }
 
+  private var continueTitle: LocalizedStringKey {
+    if model.checkIn.restReason != nil { return "Continue" }
+    return model.session == .walk ? "Start the walk" : "Build my workout"
+  }
+
   private var change: LocalizedStringKey {
     if let reason = model.checkIn.restReason {
       return reason == .headache ? "No workout today: rest or an easy walk." : "No workout today."
+    }
+    switch model.session {
+    case .workout:
+      break
+    case .easyWorkout:
+      return model.checkIn.pain.isEmpty
+        ? "The second workout stays short and easy."
+        : "A short and easy workout, without exercises that load what hurts."
+    case .walk:
+      return "An easy walk. Stop if you feel worse."
     }
     let volume: LocalizedStringKey = model.checkIn.feeling == .notGreat
       ? "A short and easy workout instead of the planned one. It doesn't replace your next workout."

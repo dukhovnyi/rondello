@@ -12,8 +12,19 @@ import UserClient
 /// The sheet between "Start workout" and the workout: how the user feels, then what is off.
 @Observable
 public final class CheckInModel: HashableObject, Identifiable {
+  /// What the answers lead to.
+  public enum Session: Hashable, Sendable {
+    case workout
+    /// The second one of the day.
+    case easyWorkout
+    /// The second session of the day in return mode.
+    case walk
+  }
+
   @CasePathable
   public enum Step: Hashable, Sendable {
+    /// Figma `11q`, `11q.1`: rest is better than a second session.
+    case trainAgain
     /// Figma `11e`.
     case feeling
     /// Figma `11f`.
@@ -22,7 +33,8 @@ public final class CheckInModel: HashableObject, Identifiable {
     case rest(RestReason)
   }
 
-  public private(set) var step: Step = .feeling
+  public let session: Session
+  public private(set) var step: Step
   public private(set) var checkIn: CheckIn = .good
   public private(set) var isStarting = false
   public var alert: AlertState<CheckInAlertAction>?
@@ -39,8 +51,16 @@ public final class CheckInModel: HashableObject, Identifiable {
   @ObservationIgnored @Dependency(\.planClient) private var planClient
   @ObservationIgnored @Dependency(\.userClient) private var userClient
 
-  public init(gymID: Gym.ID) {
+  public init(gymID: Gym.ID, session: Session = .workout) {
     self.gymID = gymID
+    self.session = session
+    step = session == .workout ? .feeling : .trainAgain
+  }
+
+  /// The warning was read: the usual questions follow.
+  public func trainAgainButtonTapped() {
+    guard step == .trainAgain else { return }
+    step = .feeling
   }
 
   /// "Good" needs no more questions.
@@ -106,11 +126,14 @@ public final class CheckInModel: HashableObject, Identifiable {
   }
 
   private func start() async {
-    await perform(retry: .retryStart) { [planClient, userClient, gymClient, checkIn, gymID] in
+    await perform(retry: .retryStart) { [planClient, userClient, gymClient, checkIn, gymID, session] in
+      if session == .walk { return .started(try await planClient.startRecoveryWalk(checkIn)) }
       // Read again: the profile or the equipment may have changed since Today was loaded.
       let profile = try await userClient.fetchTrainingProfile()
       guard let gym = try await gymClient.fetchGym(gymID) else { throw GymDeleted() }
-      return try await planClient.startWorkout(profile, gym, checkIn)
+      return session == .easyWorkout
+        ? try await planClient.startSecondWorkout(profile, gym, checkIn)
+        : try await planClient.startWorkout(profile, gym, checkIn)
     }
   }
 

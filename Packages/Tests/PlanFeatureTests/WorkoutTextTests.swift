@@ -1,3 +1,4 @@
+import Foundation
 import Models
 @testable import PlanFeature
 import TestSupport
@@ -32,5 +33,17 @@ struct WorkoutTextTests {
   @Test func shortDurationsCountAsAMinute() {
     #expect(Duration.seconds(5).minutesText == "1 min")
     #expect(Duration.seconds(52 * 60).minutesText == "52 min")
+  }
+
+  @Test func reactionMarkNeedsAnAnswer() {
+    #expect(Workout.mock().reactionMark == nil)
+    #expect(Workout.mock(review: WorkoutReview(note: "Good")).reactionMark == nil)
+    #expect(Workout.mock(review: WorkoutReview(liked: true)).reactionMark != nil)
+    #expect(Workout.mock(review: WorkoutReview(liked: false)).reactionMark != nil)
+  }
+
+  @Test func timeSummaryNeedsAnEnd() {
+    #expect(Workout.mock().timeSummary == nil)
+    #expect(Workout.mock(endedAt: .mockNow.addingTimeInterval(47 * 60)).timeSummary?.hasSuffix("· 47 min") == true)
   }
 }

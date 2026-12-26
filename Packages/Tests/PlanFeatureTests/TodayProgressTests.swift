@@ -34,6 +34,7 @@ struct TodayProgressTests {
   private func today() async -> TodayModel {
     let model = withDependencies {
       $0.planClient.nextSession = { _, _ in .mock }
+      $0.planClient.earlierSession = { _ in nil }
       $0.planClient.latestWorkout = { [stored] in stored.value }
       $0.planClient.saveProgress = { [stored, saves, failsToSave] _, progress in
         if failsToSave.value { throw SaveFailed() }
@@ -98,6 +99,7 @@ struct TodayProgressTests {
     let gate = AsyncStream.makeStream(of: Void.self)
     let model = withDependencies {
       $0.planClient.nextSession = { _, _ in .mock }
+      $0.planClient.earlierSession = { _ in nil }
       $0.planClient.latestWorkout = { [stored] in stored.value }
       $0.planClient.saveProgress = { [saves] _, progress in
         let isFirst = saves.withValue { $0.append(progress); return $0.count == 1 }
@@ -123,6 +125,7 @@ struct TodayProgressTests {
     let finished = LockIsolated<Workout?>(nil)
     let model = withDependencies {
       $0.planClient.nextSession = { _, _ in .mock }
+      $0.planClient.earlierSession = { _ in nil }
       $0.planClient.latestWorkout = { [stored] in stored.value }
       $0.planClient.saveProgress = { _, _ in throw SaveFailed() }
       $0.planClient.finishWorkout = { workout, endedAt in

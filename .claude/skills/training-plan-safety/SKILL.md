@@ -52,7 +52,8 @@ WorkoutValidator (Programming, pure): same checks for every workout, generated o
    stored in `ReturnModeRules`; do not invent new values in code reviews or prompts. If a value is missing, ask.
 6. **Limitations.** User-declared injuries/limitations map to excluded movement patterns; a plan that
    contains an excluded pattern is invalid, not "warned".
-7. **Generation cadence.** On Start workout, after the check-in; one start per day (decided 2026-12-25). Nothing is
+7. **Generation cadence.** On Start workout, after the check-in; one full workout per day, then at most one light session
+   after a warning, only a walk in return mode (decided 2026-12-26). Nothing is
    generated ahead: a calendar may only mark planned days. A started workout is stored and never rebuilt.
 8. **Copy.** Plans show a short "not medical advice; stop if you feel pain" note in onboarding and settings.
    Do not write UI copy that promises results or diagnoses anything.

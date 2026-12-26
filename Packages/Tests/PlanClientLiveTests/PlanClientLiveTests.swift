@@ -55,15 +55,61 @@ struct PlanClientLiveTests {
     #expect(try await client.movementInfo([gone]).isEmpty)
   }
 
-  @Test func onlyOneStartADay() async throws {
+  @Test func onlyOneFullWorkoutADay() async throws {
     let workout = try await start()
     await #expect(throws: PlanClientError.alreadyStarted) { try await start() }
+    await #expect(throws: PlanClientError.alreadyStarted) { try await client.startRecoveryWalk(.good) }
     _ = try await client.finishWorkout(workout, noon.addingTimeInterval(3600))
     await #expect(throws: PlanClientError.alreadyStarted) { try await start() }
-    await #expect(throws: PlanClientError.alreadyStarted) { try await client.startRecoveryWalk(.good) }
 
     let next = try await at(noon.addingTimeInterval(86_400)) { try await start() }
     #expect(next.plan?.position?.index == 1)
+  }
+
+  @Test func secondWorkoutIsLightAndTheLastOne() async throws {
+    await #expect(throws: PlanClientError.alreadyStarted) { try await startSecond() }
+    let first = try await start()
+    // The first one is still open.
+    await #expect(throws: PlanClientError.alreadyStarted) { try await startSecond() }
+    #expect(try await client.earlierSession(first) == nil)
+    let finished = try await client.finishWorkout(first, noon.addingTimeInterval(3600))
+
+    let evening = noon.addingTimeInterval(5 * 3600)
+    let second = try await at(evening) { try await startSecond() }
+    #expect(second.plan?.mode == .light)
+    #expect(second.plan?.position == nil)
+    #expect(try await client.latestWorkout() == second)
+    #expect(try await client.earlierSession(second) == finished)
+
+    _ = try await client.finishWorkout(second, evening.addingTimeInterval(1500))
+    try await at(evening.addingTimeInterval(3600)) {
+      await #expect(throws: PlanClientError.alreadyStarted) { try await startSecond() }
+      await #expect(throws: PlanClientError.alreadyStarted) { try await client.startRecoveryWalk(.good) }
+    }
+    // The light one did not move the queue.
+    let next = try await at(noon.addingTimeInterval(86_400)) { try await start() }
+    #expect(next.plan?.position?.index == 1)
+    #expect(try await client.earlierSession(next) == nil)
+  }
+
+  @Test func cancelledSecondWorkoutCanBeStartedAgain() async throws {
+    _ = try await client.finishWorkout(start(), noon.addingTimeInterval(60))
+    let second = try await at(noon.addingTimeInterval(120)) { try await startSecond() }
+    try await at(noon.addingTimeInterval(180)) { try await client.cancelWorkout(second.id) }
+    _ = try await at(noon.addingTimeInterval(240)) { try await startSecond() }
+  }
+
+  @Test func returnModeAllowsOnlyAWalkAfterAWorkout() async throws {
+    var returning = profile
+    returning.breakLength = .overTwoYears
+    guard case let .started(first) = try await client.startWorkout(returning, .mock(), .good) else { throw NotStarted() }
+    #expect(first.plan?.mode == .returning)
+    _ = try await client.finishWorkout(first, noon.addingTimeInterval(1800))
+    try await at(noon.addingTimeInterval(3600)) {
+      #expect(try await client.startSecondWorkout(returning, .mock(), .good) == .restAdvised(.easingBackIn))
+      let walk = try await client.startRecoveryWalk(.good)
+      #expect(try await client.earlierSession(walk)?.id == first.id)
+    }
   }
 
   @Test func workoutsAreNewestFirstAndForecastFollowsThem() async throws {
@@ -76,11 +122,14 @@ struct PlanClientLiveTests {
     #expect(forecast.map { $0?.title } == [second.plan?.title])
   }
 
-  @Test func walkUsesTheDaysStart() async throws {
+  @Test func afterAWalkOnlyALightWorkoutIsPossible() async throws {
     let walk = try await client.startRecoveryWalk(CheckIn(feeling: .okay, symptoms: [.headache]))
     #expect(walk.activity == .recoveryWalk(minutes: 20))
     #expect(try await client.latestWorkout() == walk)
+    _ = try await client.finishWorkout(walk, noon.addingTimeInterval(1200))
     await #expect(throws: PlanClientError.alreadyStarted) { try await start() }
+    let second = try await at(noon.addingTimeInterval(1800)) { try await startSecond() }
+    #expect(second.plan?.mode == .light)
   }
 
   @Test func restAdviceIsNotAStart() async throws {
@@ -220,6 +269,13 @@ struct PlanClientLiveTests {
   @discardableResult
   private func start() async throws -> Workout {
     let start = try await client.startWorkout(profile, .mock(), .good)
+    guard case let .started(workout) = start else { throw NotStarted() }
+    return workout
+  }
+
+  @discardableResult
+  private func startSecond() async throws -> Workout {
+    let start = try await client.startSecondWorkout(profile, .mock(), .good)
     guard case let .started(workout) = start else { throw NotStarted() }
     return workout
   }

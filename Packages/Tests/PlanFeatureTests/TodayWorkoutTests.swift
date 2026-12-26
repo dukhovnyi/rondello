@@ -28,6 +28,7 @@ struct TodayWorkoutTests {
     await withDependencies {
       $0.date.now = now
       $0.planClient.nextSession = { _, _ in .mock }
+      $0.planClient.earlierSession = { _ in nil }
       $0.planClient.latestWorkout = { latest }
     } operation: {
       let model = TodayModel()
@@ -81,6 +82,7 @@ struct TodayWorkoutTests {
     let started = Workout.mock(startedAt: noon)
     let model = withDependencies {
       $0.planClient.nextSession = { _, _ in .mock }
+      $0.planClient.earlierSession = { _ in nil }
       $0.planClient.latestWorkout = { nil }
       $0.planClient.startWorkout = { _, _, _ in .started(started) }
     } operation: {
@@ -99,6 +101,7 @@ struct TodayWorkoutTests {
     let workout = Workout.mock(startedAt: noon.addingTimeInterval(-3000))
     let model = withDependencies {
       $0.planClient.nextSession = { _, _ in .mock }
+      $0.planClient.earlierSession = { _ in nil }
       $0.planClient.latestWorkout = { workout }
       $0.planClient.finishWorkout = { _, endedAt in
         var finished = workout
@@ -142,6 +145,7 @@ struct TodayWorkoutTests {
     let workout = Workout.mock(startedAt: noon)
     let model = withDependencies {
       $0.planClient.nextSession = { _, _ in .mock }
+      $0.planClient.earlierSession = { _ in nil }
       $0.planClient.latestWorkout = { workout }
       $0.planClient.finishWorkout = { _, _ in throw PlanClientError.closed }
     } operation: {
@@ -160,6 +164,7 @@ struct TodayWorkoutTests {
     let latest = LockIsolated<Workout?>(.mock(startedAt: noon))
     let model = withDependencies {
       $0.planClient.nextSession = { _, _ in .mock }
+      $0.planClient.earlierSession = { _ in nil }
       $0.planClient.latestWorkout = { latest.value }
       $0.planClient.cancelWorkout = { _ in latest.setValue(nil) }
     } operation: {
@@ -176,6 +181,7 @@ struct TodayWorkoutTests {
   @Test func cancellingTooLateSaysSo() async {
     let model = withDependencies {
       $0.planClient.nextSession = { _, _ in .mock }
+      $0.planClient.earlierSession = { _ in nil }
       $0.planClient.latestWorkout = { .mock(startedAt: noon) }
       $0.planClient.cancelWorkout = { _ in throw PlanClientError.closed }
     } operation: {

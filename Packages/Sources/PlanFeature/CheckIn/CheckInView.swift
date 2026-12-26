@@ -11,11 +11,14 @@ struct CheckInView: View {
   var body: some View {
     Group {
       switch model.step {
+      case .trainAgain: TrainAgainView(model: model)
       case .feeling: feeling
       case .details: CheckInDetailsView(model: model)
       case let .rest(reason): CheckInRestView(model: model, reason: reason)
       }
     }
+    // The warning is short; the questions need the whole sheet.
+    .presentationDetents(model.step == .trainAgain ? [.medium, .large] : [.large])
     .presentationDragIndicator(.visible)
     .interactiveDismissDisabled(model.isStarting)
     .alert($model.alert) { action in await model.alertButtonTapped(action) }
@@ -24,17 +27,33 @@ struct CheckInView: View {
   private var feeling: some View {
     DSStepScreen(
       title: "How do you feel today?",
-      subtitle: "We'll build today's workout around your answer.",
+      subtitle: subtitle,
       titleStyle: .display3
     ) {
-      option("Good", detail: "Train as planned", systemImage: "sun.max", feeling: .good)
+      option("Good", detail: goodDetail, systemImage: "sun.max", feeling: .good)
       option("Okay", detail: "Something is a bit off", systemImage: "cloud.sun", feeling: .okay)
-      option("Not great", detail: "Let's make it easier", systemImage: "cloud", feeling: .notGreat)
+      option("Not great", detail: model.session == .workout ? "Let's make it easier" : "Several things are off", systemImage: "cloud", feeling: .notGreat)
       if model.isStarting { ProgressView().frame(maxWidth: .infinity) }
     } footer: {
       EmptyView()
     }
     .disabled(model.isStarting)
+  }
+
+  private var subtitle: LocalizedStringKey {
+    switch model.session {
+    case .workout: "We'll build today's workout around your answer."
+    case .easyWorkout: "We'll build a short and easy workout around your answer."
+    case .walk: "A quick check before your walk."
+    }
+  }
+
+  private var goodDetail: LocalizedStringKey {
+    switch model.session {
+    case .workout: "Train as planned"
+    case .easyWorkout: "Keep it short and easy"
+    case .walk: "Go for an easy walk"
+    }
   }
 
   private func option(

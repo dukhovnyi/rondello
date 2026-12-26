@@ -8,4 +8,9 @@ public struct WorkoutReview: Hashable, Codable, Sendable {
     self.liked = liked
     self.note = note
   }
+
+  public var hasNote: Bool { !note.allSatisfy(\.isWhitespace) }
+
+  /// Neither an answer nor a note.
+  public var isEmpty: Bool { liked == nil && !hasNote }
 }

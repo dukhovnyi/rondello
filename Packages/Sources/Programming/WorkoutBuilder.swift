@@ -13,6 +13,10 @@ struct WorkoutBuilder {
 
     let draft = SessionPlanner(content: content).draft(for: request)
     if draft.returning?.reachedWeeklyLimit == true { return .rest(.weeklyLimit) }
+    // The day's first workout may have been the last one of return mode, so its own mode counts too.
+    if let earlier = request.earlierToday, draft.returning != nil || earlier.plan?.mode == .returning {
+      return .rest(.easingBackIn)
+    }
 
     let constraints = ExerciseConstraints(request: request, content: content, returning: draft.returning)
     var filler = SlotFiller(

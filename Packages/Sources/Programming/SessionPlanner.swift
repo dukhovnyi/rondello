@@ -16,7 +16,7 @@ struct SessionPlanner {
       history: history
     )
 
-    if feeling == .notGreat {
+    if feeling == .notGreat || request.earlierToday != nil {
       return SessionDraft(
         mode: .light,
         position: nil,
