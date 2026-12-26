@@ -106,7 +106,7 @@ extension PlanClient: TestDependencyKey {
               easier: "Use less weight."
             ),
             patterns: item.exerciseID == nil ? [] : [.squat],
-            equipmentOptions: item.exerciseID == nil ? [] : [[.barbell20, .squatRack]]
+            equipmentOptions: item.exerciseID == nil ? [] : [[.barbell, .squatRack]]
           )
         }
       },

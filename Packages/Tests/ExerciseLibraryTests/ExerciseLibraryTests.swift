@@ -33,6 +33,13 @@ struct ExerciseLibraryTests {
     #expect(exercises.isSuperset(of: content.returnMode.excludedExercises))
   }
 
+  @Test func equipmentOptionsOfAnExerciseDiffer() {
+    for exercise in content.exercises {
+      let options = exercise.requiresAnyOf.map { Set($0) }
+      #expect(Set(options).count == options.count, "\(exercise.id)")
+    }
+  }
+
   @Test func everyExerciseHasASubstitutionWithoutSpecialEquipment() {
     let common: Set<Equipment> = [.runningRoute, .dumbbells, .freeWall]
     for exercise in content.exercises {

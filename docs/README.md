@@ -1,4 +1,4 @@
-# Бібліотека тренувань: чернетка 0.7.0
+# Бібліотека тренувань: чернетка 0.7.1
 
 96 вправ, 46 шаблонів блоків, 22 вправи для розминки й заминки, 12 тижневих схем (3 цілі × 2–5 днів). Дані для застосунку: [training-content.json](../Packages/Sources/ExerciseLibrary/Resources/training-content.json). Цей файл лише для перегляду, джерело істини — JSON.
 
@@ -131,13 +131,13 @@
 
 | Вправа | Рівень | Обладнання | Навантажує | Заміни |
 |---|---|---|---|---|
-| Back squat | 1 | barbell_20 + bumpers + rack or barbell_15 + bumpers + rack | knee, back | Front squat, Box squat, DB front squat, Goblet squat, Bulgarian split squat, Air squat, Wall sit |
-| Front squat | 2 | barbell_20 + bumpers + rack or barbell_15 + bumpers + rack | knee, back, wrist | Back squat, DB front squat, Goblet squat, Air squat, Wall sit |
-| Overhead squat | 3 | barbell_20 + bumpers or barbell_15 + bumpers | knee, back, overhead, wrist | Front squat, DB thruster, Goblet squat, Air squat, Wall sit |
+| Back squat | 1 | barbell + bumpers + rack | knee, back | Front squat, Box squat, DB front squat, Goblet squat, Bulgarian split squat, Air squat, Wall sit |
+| Front squat | 2 | barbell + bumpers + rack | knee, back, wrist | Back squat, DB front squat, Goblet squat, Air squat, Wall sit |
+| Overhead squat | 3 | barbell + bumpers | knee, back, overhead, wrist | Front squat, DB thruster, Goblet squat, Air squat, Wall sit |
 | Goblet squat | 1 | dumbbells or kettlebells | knee | DB front squat, Bulgarian split squat, Air squat, Wall sit |
 | DB front squat | 1 | dumbbells | knee | Goblet squat, Bulgarian split squat, Air squat, Wall sit |
 | Air squat | 1 | none | knee | Goblet squat, Box step-up, Walking lunge, Wall sit |
-| Box squat | 1 | barbell_20 + bumpers + rack + plyo_box or barbell_15 + bumpers + rack + plyo_box | back | Goblet squat, Back squat, Air squat, Wall sit |
+| Box squat | 1 | barbell + bumpers + rack + plyo_box | back | Goblet squat, Back squat, Air squat, Wall sit |
 | Wall sit | 1 | none | – | Goblet squat, Air squat |
 | Bulgarian split squat | 2 | bench + dumbbells or plyo_box + dumbbells or bench or plyo_box | knee | DB step-up, DB walking lunge, Reverse lunge, Wall sit |
 | DB walking lunge | 1 | dumbbells or kettlebells | knee | Sandbag walking lunge, DB step-up, Walking lunge, Wall sit |
@@ -148,33 +148,33 @@
 | DB step-up | 1 | plyo_box + dumbbells or bench + dumbbells | knee | DB walking lunge, Box step-up, Reverse lunge, Wall sit |
 | Wall ball shot | 1 | wall_ball + wall_target | knee, overhead | DB thruster, Barbell thruster, Goblet squat, Squat to overhead reach, Wall sit |
 | DB thruster | 2 | dumbbells | knee, overhead | Wall ball shot, Barbell thruster, Goblet squat, Squat to overhead reach, Wall sit |
-| Barbell thruster | 2 | barbell_20 + bumpers or barbell_15 + bumpers | knee, overhead, back, wrist | DB thruster, Wall ball shot, Goblet squat, Squat to overhead reach, Wall sit |
+| Barbell thruster | 2 | barbell + bumpers | knee, overhead, back, wrist | DB thruster, Wall ball shot, Goblet squat, Squat to overhead reach, Wall sit |
 | Squat to overhead reach | 1 | none | knee | Air squat, Wall sit |
-| Deadlift | 1 | barbell_20 + bumpers or barbell_15 + bumpers | back | KB deadlift, DB Romanian deadlift, Hip thrust, Single-leg RDL (bodyweight), Glute bridge |
-| Romanian deadlift | 2 | barbell_20 + bumpers or barbell_15 + bumpers | back | DB Romanian deadlift, Deadlift, Hip thrust, Single-leg RDL (bodyweight) |
+| Deadlift | 1 | barbell + bumpers | back | KB deadlift, DB Romanian deadlift, Hip thrust, Single-leg RDL (bodyweight), Glute bridge |
+| Romanian deadlift | 2 | barbell + bumpers | back | DB Romanian deadlift, Deadlift, Hip thrust, Single-leg RDL (bodyweight) |
 | DB Romanian deadlift | 1 | dumbbells or kettlebells | back | KB deadlift, Romanian deadlift, Single-leg RDL (bodyweight), Glute bridge |
 | KB deadlift | 1 | kettlebells | back | DB Romanian deadlift, Deadlift, Single-leg RDL (bodyweight), Glute bridge |
 | Russian KB swing | 1 | kettlebells | back | DB swing, KB deadlift, DB Romanian deadlift, Glute bridge |
 | DB swing | 1 | dumbbells | back | Russian KB swing, DB Romanian deadlift, Glute bridge |
-| Hip thrust | 1 | barbell_20 + bumpers + bench or barbell_15 + bumpers + bench | – | DB Romanian deadlift, Single-leg bridge, Glute bridge |
+| Hip thrust | 1 | barbell + bumpers + bench | – | DB Romanian deadlift, Single-leg bridge, Glute bridge |
 | Glute bridge | 1 | none | – | Single-leg bridge, Single-leg RDL (bodyweight) |
 | Single-leg bridge | 1 | none | – | Hip thrust, Glute bridge, Single-leg RDL (bodyweight) |
 | Single-leg RDL (bodyweight) | 1 | none | – | DB Romanian deadlift, Single-leg bridge, Glute bridge |
-| Power clean | 2 | barbell_20 + bumpers or barbell_15 + bumpers | back, wrist | Hang power clean, DB hang clean, Sandbag clean, Russian KB swing, Single-leg RDL (bodyweight) |
-| Hang power clean | 2 | barbell_20 + bumpers or barbell_15 + bumpers | back, wrist | Power clean, DB hang clean, Sandbag clean, Russian KB swing, Single-leg RDL (bodyweight) |
+| Power clean | 2 | barbell + bumpers | back, wrist | Hang power clean, DB hang clean, Sandbag clean, Russian KB swing, Single-leg RDL (bodyweight) |
+| Hang power clean | 2 | barbell + bumpers | back, wrist | Power clean, DB hang clean, Sandbag clean, Russian KB swing, Single-leg RDL (bodyweight) |
 | DB hang clean | 1 | dumbbells | back | Russian KB swing, Hang power clean, Sandbag clean, Single-leg RDL (bodyweight) |
 | Sandbag clean | 2 | sandbag | back | DB hang clean, Power clean, Russian KB swing, Single-leg RDL (bodyweight) |
 | Alternating DB snatch | 2 | dumbbells | back, overhead | Russian KB swing, DB hang clean, Power snatch, Single-leg RDL (bodyweight) |
-| Power snatch | 3 | barbell_20 + bumpers or barbell_15 + bumpers | back, overhead, wrist | Alternating DB snatch, Hang power clean, Russian KB swing, Single-leg RDL (bodyweight) |
+| Power snatch | 3 | barbell + bumpers | back, overhead, wrist | Alternating DB snatch, Hang power clean, Russian KB swing, Single-leg RDL (bodyweight) |
 | Devil press | 3 | dumbbells | back, overhead, press, wrist, impact | Alternating DB snatch, Burpee, Step-back burpee (no jump), Single-leg RDL (bodyweight) |
-| Strict press | 1 | barbell_20 + bumpers + rack or barbell_15 + bumpers + rack | overhead | DB shoulder press, Push press, Landmine press, Pike push-up |
-| Push press | 2 | barbell_20 + bumpers + rack or barbell_15 + bumpers + rack | overhead | DB shoulder press, Strict press, Landmine press, Pike push-up |
+| Strict press | 1 | barbell + bumpers + rack | overhead | DB shoulder press, Push press, Landmine press, Pike push-up |
+| Push press | 2 | barbell + bumpers + rack | overhead | DB shoulder press, Strict press, Landmine press, Pike push-up |
 | DB shoulder press | 1 | dumbbells or kettlebells | overhead | Strict press, Landmine press, Pike push-up |
-| Landmine press | 1 | landmine + barbell_20 or landmine + barbell_15 | press | DB shoulder press, DB floor press, Push-up |
+| Landmine press | 1 | landmine + barbell | press | DB shoulder press, DB floor press, Push-up |
 | Pike push-up | 2 | none | overhead, wrist | DB shoulder press, Push-up |
 | Handstand push-up | 3 | wall_space | overhead, wrist | DB shoulder press, Pike push-up |
 | Wall walk | 3 | wall_space | overhead, wrist | Handstand push-up, DB shoulder press, Pike push-up |
-| Bench press | 1 | barbell_20 + bumpers + rack + bench or barbell_15 + bumpers + rack + bench | press | DB bench press, DB floor press, Push-up |
+| Bench press | 1 | barbell + bumpers + rack + bench | press | DB bench press, DB floor press, Push-up |
 | DB bench press | 1 | dumbbells + bench | press | Bench press, DB floor press, Push-up |
 | DB floor press | 1 | dumbbells or kettlebells | press | DB bench press, Incline push-up, Push-up |
 | Push-up | 1 | none | press, wrist | Incline push-up, DB floor press, Hand-release push-up |
@@ -187,7 +187,7 @@
 | Ring muscle-up | 3 | rings | hang, press | Chest-to-bar pull-up, Pull-up, Ring row, Push-up, Prone Y-T-W raise |
 | Rope climb | 3 | rope | hang | Pull-up, Band-assisted pull-up, Ring row, Single-arm DB row, Prone Y-T-W raise |
 | Ring row | 1 | rings | – | Single-arm DB row, Band row, Prone Y-T-W raise |
-| Bent-over row | 2 | barbell_20 + bumpers or barbell_15 + bumpers | back | Single-arm DB row, Ring row, Band row, Prone Y-T-W raise |
+| Bent-over row | 2 | barbell + bumpers | back | Single-arm DB row, Ring row, Band row, Prone Y-T-W raise |
 | Single-arm DB row | 1 | dumbbells or kettlebells | – | Ring row, Bent-over row, Band row, Prone Y-T-W raise |
 | Band row | 1 | bands | – | Ring row, Single-arm DB row, Prone Y-T-W raise |
 | Prone Y-T-W raise | 1 | none | – | Band row, Ring row, Single-arm DB row, Plank |

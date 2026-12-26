@@ -19,7 +19,7 @@ public enum GymTemplate: String, CaseIterable, Codable, Sendable {
       [
         .rower, .airBike, .bikeErg, .runningRoute, .jumpRope,
         .wallBall, .wallBallTarget, .sandbag,
-        .barbell20, .barbell15, .bumperPlates, .fractionalPlates, .squatRack, .bench,
+        .barbell, .bumperPlates, .fractionalPlates, .squatRack, .bench,
         .dumbbells, .kettlebells, .slamBall, .weightVest,
         .pullUpBar, .rings, .climbingRope, .ghd, .plyoBox, .parallettes, .abMat, .freeWall, .resistanceBands,
       ]
@@ -27,14 +27,14 @@ public enum GymTemplate: String, CaseIterable, Codable, Sendable {
       [
         .rower, .skiErg, .airBike, .treadmill, .runningRoute,
         .sledPush, .sledPull, .wallBall, .wallBallTarget, .sandbag, .farmersHandles,
-        .barbell20, .barbell15, .bumperPlates, .squatRack,
+        .barbell, .bumperPlates, .squatRack,
         .dumbbells, .kettlebells, .slamBall,
         .pullUpBar, .plyoBox, .freeWall,
       ]
     case .commercialGym:
       [
         .rower, .treadmill,
-        .barbell20, .bumperPlates, .squatRack, .bench,
+        .barbell, .bumperPlates, .squatRack, .bench,
         .dumbbells, .kettlebells,
         .pullUpBar, .plyoBox, .freeWall, .resistanceBands,
       ]

@@ -15,7 +15,7 @@ struct WorkoutPartModelTests {
     summary: "Sit down and stand up.",
     guide: MovementGuide(steps: ["Squat."]),
     patterns: [.squat],
-    equipmentOptions: [[.barbell20, .squatRack], [.barbell15, .squatRack]]
+    equipmentOptions: [[.barbell, .squatRack], [.dumbbells]]
   )
   private let squat = WorkoutItem(exerciseID: "back_squat", name: "Back squat", amount: 5, unit: .reps)
 
@@ -35,7 +35,7 @@ struct WorkoutPartModelTests {
     let model = withDependencies {
       $0.planClient.movementInfo = { [info] items in Dictionary(uniqueKeysWithValues: items.map { ($0, info) }) }
     } operation: {
-      WorkoutPartModel(part: .block(block), equipment: [.barbell15, .squatRack])
+      WorkoutPartModel(part: .block(block), equipment: [.dumbbells])
     }
     model.itemTapped(squat)
     #expect(model.path.isEmpty, "Nothing to show before the descriptions are loaded")
@@ -44,7 +44,7 @@ struct WorkoutPartModelTests {
     model.itemTapped(squat)
     model.itemTapped(squat)
     #expect(model.path == [
-      ExerciseGuide(item: squat, info: info, equipment: [.barbell15, .squatRack], partName: "Squat strength")
+      ExerciseGuide(item: squat, info: info, equipment: [.dumbbells], partName: "Squat strength")
     ])
   }
 

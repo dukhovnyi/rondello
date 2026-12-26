@@ -16,8 +16,7 @@ public enum Equipment: String, CaseIterable, Codable, Sendable {
   case sandbag
   case farmersHandles = "farmers"
   // Barbell
-  case barbell20 = "barbell_20"
-  case barbell15 = "barbell_15"
+  case barbell
   case bumperPlates = "bumpers"
   case fractionalPlates = "fractional"
   case squatRack = "rack"
@@ -45,7 +44,7 @@ public enum Equipment: String, CaseIterable, Codable, Sendable {
       .engine
     case .sledPush, .sledPull, .wallBall, .wallBallTarget, .sandbag, .farmersHandles:
       .raceStations
-    case .barbell20, .barbell15, .bumperPlates, .fractionalPlates, .squatRack, .bench:
+    case .barbell, .bumperPlates, .fractionalPlates, .squatRack, .bench:
       .barbell
     case .dumbbells, .kettlebells, .slamBall, .weightVest, .landmine:
       .freeWeights
