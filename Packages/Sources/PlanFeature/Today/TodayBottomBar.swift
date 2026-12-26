@@ -11,11 +11,6 @@ struct TodayBottomBar<Content: View>: View {
       .padding(.horizontal, CGFloat.ds.spacing.margin)
       .padding(.top, CGFloat.ds.spacing.m)
       .padding(.bottom, bottomPadding)
-      .background(Color.ds.bg.canvas)
-      .overlay(alignment: .top) {
-        Rectangle()
-          .fill(Color.ds.border.default)
-          .frame(height: CGFloat.ds.border.hairline)
-      }
+      .background { DSEdgeFade(edge: .bottom).ignoresSafeArea(edges: .bottom) }
   }
 }

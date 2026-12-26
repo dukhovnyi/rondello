@@ -42,8 +42,9 @@ public struct DSColors: Sendable, Equatable {
   public struct Progress: Sendable, Equatable {
     public var fill, track: Color
   }
+  /// Only the tint: the system draws the rest of the tab bar.
   public struct TabBar: Sendable, Equatable {
-    public var bg, border, active, inactive, indicator: Color
+    public var active: Color
   }
   public struct Nav: Sendable, Equatable {
     public var fg, action: Color
@@ -146,10 +147,7 @@ public extension DSColors {
     )
     // Figma `Onboarding Header` fills done segments with bg/inverse.
     progress = Progress(fill: s.bg.inverse, track: s.border.default)
-    tabbar = TabBar(
-      bg: s.bg.surface, border: s.border.default, active: s.text.primary,
-      inactive: s.text.tertiary, indicator: s.brand.primary
-    )
+    tabbar = TabBar(active: s.brand.primary)
     nav = Nav(fg: s.text.primary, action: s.text.brand)
     banner = Banner(
       fg: s.text.primary,

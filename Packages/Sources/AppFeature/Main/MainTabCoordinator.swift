@@ -1,4 +1,6 @@
+import Models
 import Observation
+import PlanFeature
 import SwiftUINavigation
 
 /// Owns the main flow after onboarding: which tab is selected, and each tab's own coordinator
@@ -27,9 +29,14 @@ public final class MainTabCoordinator: HashableObject {
     }
   }
 
-  /// Reminds that a workout is going on while another tab is open.
-  public func showsLiveDot(on tab: MainTab) -> Bool {
-    tab == .today && selectedTab != .today && today.root.isWorkoutActive
+  /// Reminds that a workout is going on while another tab is open. Today itself shows it in full.
+  public var workoutInBackground: Workout? {
+    guard selectedTab != .today, isTabBarVisible else { return nil }
+    return today.root.activeWorkout
+  }
+
+  public func workoutAccessoryTapped() {
+    selectedTab = .today
   }
 
   public func tabTapped(_ tab: MainTab) {

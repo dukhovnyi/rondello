@@ -55,10 +55,7 @@ public struct TodayView: View {
     // Starting and finishing show another day state: begin at its top, not where the list was left.
     .id(scrollIdentity)
     .background(Color.ds.bg.canvas)
-    // Long workouts scroll: keep them from showing through the status bar.
-    .safeAreaInset(edge: .top, spacing: 0) {
-      Color.clear.frame(height: 0).background(Color.ds.bg.canvas)
-    }
+    .dsStatusBarFade()
     .safeAreaInset(edge: .bottom, spacing: 0) {
       if case let .active(workout) = model.content {
         TodayFinishBar(

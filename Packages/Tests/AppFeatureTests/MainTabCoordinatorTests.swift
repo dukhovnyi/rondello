@@ -34,7 +34,7 @@ struct MainTabCoordinatorTests {
     #expect(coordinator.isTabBarVisible)
   }
 
-  @Test(arguments: [nil, Date.mockNow]) func dotMarksTodayWhileAWorkoutRuns(endedAt: Date?) async {
+  @Test(arguments: [nil, Date.mockNow]) func otherTabsShowTheWorkoutWhileItRuns(endedAt: Date?) async {
     let coordinator = withDependencies {
       $0.date.now = .mockNow
       $0.calendar = Calendar(identifier: .gregorian)
@@ -49,10 +49,18 @@ struct MainTabCoordinatorTests {
       MainTabCoordinator()
     }
     await coordinator.today.root.refresh()
-    #expect(!coordinator.showsLiveDot(on: .today))
+    #expect(coordinator.workoutInBackground == nil)
     coordinator.tabTapped(.plan)
-    #expect(coordinator.showsLiveDot(on: .today) == (endedAt == nil))
-    #expect(!coordinator.showsLiveDot(on: .plan))
+    #expect((coordinator.workoutInBackground != nil) == (endedAt == nil))
+
+    // A pushed screen has no tab bar, so there is nothing to attach the strip to.
+    coordinator.plan.root.profileButtonTapped()
+    #expect(coordinator.workoutInBackground == nil)
+    coordinator.plan.path.removeAll()
+
+    coordinator.workoutAccessoryTapped()
+    #expect(coordinator.selectedTab == .today)
+    #expect(coordinator.workoutInBackground == nil)
   }
 
   @Test func tabBarHidesOnlyWhileTodayShowsAPushedScreen() {

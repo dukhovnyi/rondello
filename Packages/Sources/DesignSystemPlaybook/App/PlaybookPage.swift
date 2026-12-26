@@ -14,7 +14,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
   case card, heroCard, workoutHero, sessionRow, featuredCard, checklistRow, listRow, iconRow, glyphItem, glyphRow, glyphLabel, glyphHero, numberedStep
   case avatar, categoryGlyph, logo
   // Navigation
-  case tabBar, weekCalendar
+  case workoutAccessory, weekCalendar
 
   public var id: Self { self }
 
@@ -28,7 +28,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .card, .heroCard, .workoutHero, .sessionRow, .featuredCard, .checklistRow, .listRow, .iconRow, .glyphItem, .glyphRow,
       .glyphLabel, .glyphHero, .numberedStep, .avatar, .categoryGlyph, .logo:
       .content
-    case .tabBar, .weekCalendar: .navigation
+    case .workoutAccessory, .weekCalendar: .navigation
     }
   }
 
@@ -65,7 +65,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .avatar: "Avatar"
     case .categoryGlyph: "Category Glyph"
     case .logo: "Logo"
-    case .tabBar: "Tab Bar"
+    case .workoutAccessory: "Workout Accessory"
     case .weekCalendar: "Week Calendar"
     }
   }
@@ -104,7 +104,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .avatar: "DSAvatar"
     case .categoryGlyph: "DSCategoryGlyph"
     case .logo: "DSLogo, DSAppIcon"
-    case .tabBar: "DSTabBar"
+    case .workoutAccessory: "DSWorkoutAccessory"
     case .weekCalendar: "DSWeekCalendar"
     }
   }
@@ -142,7 +142,7 @@ public enum PlaybookPage: String, CaseIterable, Identifiable, Hashable, Sendable
     case .avatar: "person.crop.circle"
     case .categoryGlyph: "circle.grid.cross"
     case .logo: "circle.circle"
-    case .tabBar: "dock.rectangle"
+    case .workoutAccessory: "dock.rectangle"
     case .weekCalendar: "calendar"
     }
   }

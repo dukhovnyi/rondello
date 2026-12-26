@@ -14,28 +14,36 @@ public struct PlanView: View {
   }
 
   public var body: some View {
-    VStack(alignment: .leading, spacing: 14) {
-      header
-        .padding(.horizontal, CGFloat.ds.spacing.margin)
+    Group {
       if model.isLoaded {
-        calendar
-          .padding(.horizontal, CGFloat.ds.spacing.margin)
         list
       } else {
-        if model.loadFailed {
-          failure
-            .padding(.horizontal, CGFloat.ds.spacing.margin)
+        VStack {
+          if model.loadFailed { failure }
         }
-        Spacer(minLength: 0)
+        .padding(.horizontal, CGFloat.ds.spacing.margin)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
       }
     }
-    .padding(.top, CGFloat.ds.spacing.s)
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .safeAreaInset(edge: .top, spacing: 0) { pinnedTop }
     .background(Color.ds.bg.canvas)
     .task(id: scenePhase) {
       guard scenePhase == .active else { return }
       await model.refresh()
     }
+  }
+
+  /// Stays while the list scrolls under it, up to the top of the screen: a tap on a day moves the list.
+  private var pinnedTop: some View {
+    VStack(alignment: .leading, spacing: 14) {
+      header
+      if model.isLoaded { calendar }
+    }
+    .padding(.horizontal, CGFloat.ds.spacing.margin)
+    .padding(.top, CGFloat.ds.spacing.s)
+    .padding(.bottom, 14)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background { DSEdgeFade(edge: .top).ignoresSafeArea(edges: .top) }
   }
 
   private var header: some View {

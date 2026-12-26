@@ -112,8 +112,13 @@ public final class TodayModel: HashableObject {
     return latestWorkout.canCancel(at: date)
   }
 
-  /// Also drives the dot on the Today tab.
-  public var isWorkoutActive: Bool { content.is(\.active) }
+  /// Also shown above the tab bar while another tab is open.
+  public var activeWorkout: Workout? {
+    guard case let .active(workout) = content else { return nil }
+    return workout
+  }
+
+  public var isWorkoutActive: Bool { activeWorkout != nil }
 
   /// Runs whenever the screen appears or the app becomes active, so the date is never yesterday's.
   public func refresh() async {

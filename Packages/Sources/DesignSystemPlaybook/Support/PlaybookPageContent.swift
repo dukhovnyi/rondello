@@ -46,7 +46,7 @@ public struct PlaybookPageContent: View {
       case .avatar: AvatarPage()
       case .categoryGlyph: CategoryGlyphPage()
       case .logo: LogoPage()
-      case .tabBar: TabBarPage()
+      case .workoutAccessory: WorkoutAccessoryPage()
       case .weekCalendar: WeekCalendarPage()
       }
     }

@@ -31,9 +31,10 @@ public struct GymsView: View {
         DSButton("Add a gym", trailingSystemImage: "plus") { model.addGymButtonTapped() }
           .padding(.horizontal, CGFloat.ds.spacing.margin)
           .padding(.vertical, CGFloat.ds.spacing.l)
-          .background(Color.ds.bg.canvas)
+          .background { DSEdgeFade(edge: .bottom).ignoresSafeArea(edges: .bottom) }
       }
     }
+    .dsStatusBarFade()
     .background(Color.ds.bg.canvas)
     .task { await model.task() }
     .sheet(item: $model.destination.details) { GymDetailsView(model: $0) }

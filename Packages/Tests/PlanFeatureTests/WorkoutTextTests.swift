@@ -42,6 +42,18 @@ struct WorkoutTextTests {
     #expect(Workout.mock(review: WorkoutReview(liked: false)).reactionMark != nil)
   }
 
+  @Test func currentStepFollowsTheMarks() throws {
+    var workout = Workout.mock()
+    let parts = try #require(workout.plan).parts
+    #expect(workout.currentStep == "Block 1 of \(parts.count) · Warm-up")
+    workout.progress[0] = .done
+    #expect(workout.currentStep == "Block 2 of \(parts.count) · \(parts[1].name)")
+    for index in parts.indices { workout.progress[index] = .skipped }
+    #expect(workout.currentStep == "No blocks left")
+    workout.activity = .recoveryWalk(minutes: 20)
+    #expect(workout.currentStep == "About 20 min, easy pace")
+  }
+
   @Test func timeSummaryNeedsAnEnd() {
     #expect(Workout.mock().timeSummary == nil)
     #expect(Workout.mock(endedAt: .mockNow.addingTimeInterval(47 * 60)).timeSummary?.hasSuffix("· 47 min") == true)

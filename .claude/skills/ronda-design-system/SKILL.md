@@ -72,7 +72,8 @@ The DesignSystem module does not import `Models`; it defines its own `DSCategory
 
 ## Component rules
 
-- Name `DS<Thing>`: `DSPrimaryButton`, `DSCard`, `DSChip`, `DSStepper`, `DSSetRow`, `DSDayPill`, `DSTabBar`.
+- Name `DS<Thing>`: `DSPrimaryButton`, `DSCard`, `DSChip`, `DSStepper`, `DSSetRow`, `DSDayPill`, `DSWorkoutAccessory`.
+- The tab bar is the system one (`TabView`, tint `tabbar/active`); pinned views over scrolling content use `DSEdgeFade` / `dsStatusBarFade()`.
 - Stateless where possible; take values + closures, never view models.
 - Each component has `#Preview` with all states and a snapshot test (light, then dark when added; large Dynamic Type).
 - Accessibility: min hit target 44×44, labels on icon-only buttons, `accessibilityValue` for steppers/timers,

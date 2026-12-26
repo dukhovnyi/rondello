@@ -6,6 +6,18 @@ import SwiftUI
 extension Workout {
   var title: String { plan?.title ?? String(localized: "Recovery walk") }
 
+  /// "Block 2 of 4 · Front squat": where the user is in a workout that is going on.
+  var currentStep: String {
+    switch activity {
+    case let .recoveryWalk(minutes):
+      return String(localized: "About \(minutes) min, easy pace")
+    case let .training(plan):
+      let parts = plan.parts
+      guard let current = progress.currentPart(of: parts.count) else { return String(localized: "No blocks left") }
+      return String(localized: "Block \(current + 1) of \(parts.count) · \(parts[current].name)")
+    }
+  }
+
   /// "47 min"; `nil` when the user never tapped Finish.
   var durationText: String? { duration.map { Duration.seconds($0).minutesText } }
 
