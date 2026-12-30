@@ -16,7 +16,7 @@ an exercise library, so the app works offline and needs no account.
 
 ## Getting started
 
-Requires Xcode 27 (the project uses the `project.xcproj` format). Supports iOS 17 and later.
+Requires Xcode 27 (the project uses the `project.xcproj` format). Runs on iPhone with iOS 17 or later; iPad is off for now.
 
 1. Open `Rondello.xcodeproj`. Xcode fetches the Swift packages and may ask you to trust their macros.
 2. Run the **Rondello** scheme for the app, or **Playbook** for the design-system catalog.
