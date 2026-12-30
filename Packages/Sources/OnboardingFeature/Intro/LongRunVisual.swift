@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// Illustration for the "Train for the long run." page: categories and a logged return-mode set list.
+/// Illustration for the "Train for the long run." page: categories and the blocks of a return-mode workout.
 struct LongRunVisual: View {
   var body: some View {
     VStack(alignment: .leading, spacing: CGFloat.ds.spacing.m) {
@@ -14,11 +14,11 @@ struct LongRunVisual: View {
       Text(verbatim: "Careful start · Week 1")
         .dsLabelStyle()
         .foregroundStyle(Color.ds.text.secondary)
-      setRow(1, load: "50", isDone: true)
-      setRow(2, load: "52.5", isDone: true)
-      setRow(3, load: "55", isDone: false)
+      blockRow("Warm-up", minutes: 9, isDone: true)
+      blockRow("Squat strength", minutes: 18, isDone: true)
+      blockRow("Engine intervals", minutes: 14, isDone: false)
       Label {
-        Text(verbatim: "Every set saved on this device")
+        Text(verbatim: "Every block saved on this device")
       } icon: {
         Image(systemName: "checkmark.circle")
           .foregroundStyle(Color.ds.state.success)
@@ -28,13 +28,11 @@ struct LongRunVisual: View {
     }
   }
 
-  private func setRow(_ number: Int, load: String, isDone: Bool) -> some View {
+  private func blockRow(_ name: String, minutes: Int, isDone: Bool) -> some View {
     HStack(spacing: CGFloat.ds.spacing.l) {
-      Text(verbatim: "\(number)").dsTextStyle(.bodyMSemibold)
-      Text(verbatim: "5 reps").dsTextStyle(.bodyM).foregroundStyle(Color.ds.text.secondary)
+      Text(verbatim: name).dsTextStyle(.bodyMSemibold)
       Spacer()
-      Text(verbatim: load).dsTextStyle(.bodyMSemibold)
-      Text(verbatim: "5").dsTextStyle(.bodyMSemibold)
+      Text(verbatim: "\(minutes) min").dsTextStyle(.bodyM).foregroundStyle(Color.ds.text.secondary)
       Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
         .foregroundStyle(isDone ? Color.ds.state.success : Color.ds.brand.primary)
     }

@@ -19,14 +19,14 @@ public struct IntroView: View {
         page(
           visual: { YourGymVisual() },
           title: "Your gym.\nYour plan.",
-          message: "Tick the equipment your gym actually has. Every workout uses only that. Switch gyms or find the rower taken: your week rebuilds around it."
+          message: "Tick the equipment your gym actually has. Every workout uses only that. Switch gyms and your plan rebuilds around the new one."
         )
         .tag(IntroModel.Page.yourGym)
 
         page(
           visual: { LongRunVisual() },
           title: "Train for\nthe long run.",
-          message: "Strength, metcon and engine, programmed week by week. A careful start if you're coming back. Every set logged in one tap, so progress is never lost."
+          message: "Strength, metcon and engine, planned week by week. A careful start if you're coming back. Every finished block is saved on your device."
         )
         .tag(IntroModel.Page.longRun)
       }
